@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--KOPF-ENDE-->
+<title>Familienurlaub Planer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#eef1ef">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* Layout: Reiseleiste oben, Karte bzw. Liste in der Mitte, fünf Reiter unten. Jeder Status hat eine Farbe. */
+:root {
+  --grund: #eef1ef;
+  --flaeche: #ffffff;
+  --tinte: #15222b;
+  --tinte-2: #5b6870;
+  --linie: #d3dad6;
+  --hotel: #0d6b63;
+  --fix: #1f4fd1;
+  --idee: #c97a00;
+  --privat: #c03478;
+  --unklar: #7a6f9e;
+  --ja: #1f8a4c;
+  --nein: #c8432f;
+  --schatten: 0 1px 2px rgba(21, 34, 43, .08), 0 6px 18px rgba(21, 34, 43, .10);
+  --kachel-filter: none;
+  --f-anzeige: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-text: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-daten: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --grund: #0f171c; --flaeche: #18232a; --tinte: #e8eeeb; --tinte-2: #9aa8af; --linie: #2b3a42;
+    --hotel: #3fc0b2; --fix: #7d9bff; --idee: #f2a93b; --privat: #f06aa8; --unklar: #b2a8dc; --ja: #4fcf85; --nein: #ff7b66;
+    --schatten: 0 1px 2px rgba(0,0,0,.4), 0 8px 22px rgba(0,0,0,.45);
+    --kachel-filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --grund: #0f171c; --flaeche: #18232a; --tinte: #e8eeeb; --tinte-2: #9aa8af; --linie: #2b3a42;
+  --hotel: #3fc0b2; --fix: #7d9bff; --idee: #f2a93b; --privat: #f06aa8; --unklar: #b2a8dc; --ja: #4fcf85; --nein: #ff7b66;
+  --schatten: 0 1px 2px rgba(0,0,0,.4), 0 8px 22px rgba(0,0,0,.45);
+  --kachel-filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--grund); color: var(--tinte); font: 16px/1.45 var(--f-text); overflow: hidden; -webkit-tap-highlight-color: transparent; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--fix); outline-offset: 2px; }
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr auto; }
+
+/* Reiseleiste */
+.leiste {
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; background: var(--flaeche);
+  border-bottom: 1px solid var(--linie);
+  padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.leiste::-webkit-scrollbar { display: none; }
+.stopp {
+  flex: none; display: grid; grid-template-columns: auto auto; column-gap: 8px; align-items: center;
+  border: 1.5px solid var(--linie); background: var(--grund); border-radius: 10px; padding: 6px 10px 6px 6px; cursor: pointer; text-align: left;
+}
+.stopp-neu { border-style: dashed; background: none; }
+.stopp-neu .stopp-nr { background: none; color: var(--hotel); border: 1.5px dashed var(--hotel); }
+.stopp[aria-pressed="true"] { border-color: var(--hotel); background: color-mix(in srgb, var(--hotel) 10%, var(--flaeche)); }
+.stopp-nr {
+  grid-row: span 2; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+  background: var(--hotel); color: var(--flaeche); font: 800 16px/1 var(--f-anzeige);
+}
+.stopp-name { font: 600 16px/1.1 var(--f-anzeige); white-space: nowrap; }
+.stopp-zeit { font: 500 12.5px/1.2 var(--f-daten); color: var(--tinte-2); white-space: nowrap; }
+.heute-mark { font: 500 10px/1 var(--f-daten); letter-spacing: .08em; color: var(--hotel); text-transform: uppercase; }
+.pl { font: 500 10px/1 var(--f-daten); letter-spacing: .06em; color: var(--privat); border: 1px solid currentColor; border-radius: 3px; padding: 2px 4px; text-transform: uppercase; white-space: nowrap; }
+
+main { position: relative; min-height: 0; }
+.ansicht { position: absolute; inset: 0; }
+.ansicht[hidden] { display: none !important; }
+.rollen { overflow-y: auto; padding-block: 14px 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.innen { max-width: 620px; margin: 0 auto; display: grid; gap: 18px; }
+
+/* Karte */
+#karte { position: absolute; inset: 0; background: var(--grund); }
+.leaflet-tile-pane { filter: var(--kachel-filter); }
+.leaflet-container { font: inherit; }
+.leaflet-control-attribution { font-size: 10px; background: color-mix(in srgb, var(--flaeche) 85%, transparent) !important; color: var(--tinte-2); }
+.leaflet-control-attribution a { color: var(--tinte-2); }
+.ebenen {
+  position: absolute; z-index: 500; left: max(12px, env(safe-area-inset-left, 0px)); top: 12px;
+  display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 24px);
+}
+.ebene {
+  display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; padding: 7px 12px;
+  background: var(--flaeche); box-shadow: var(--schatten); font: 700 12.5px/1 var(--f-text); cursor: pointer;
+}
+.ebene i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.ebene[aria-pressed="false"] { opacity: .55; }
+.ebene[aria-pressed="false"] i { background: transparent !important; border: 2px solid var(--tinte-2); }
+.plus {
+  position: absolute; z-index: 500; right: max(14px, env(safe-area-inset-right, 0px)); bottom: 22px;
+  height: 52px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--tinte); color: var(--grund);
+  font: 800 16px/1 var(--f-anzeige); box-shadow: var(--schatten); cursor: pointer;
+}
+.setzen-hinweis {
+  position: absolute; z-index: 600; left: 50%; top: 12px; transform: translateX(-50%); background: var(--tinte); color: var(--grund);
+  border-radius: 10px; padding: 10px 14px; font: 700 16px/1.3 var(--f-text); box-shadow: var(--schatten); display: flex; gap: 12px; align-items: center;
+  width: max-content; max-width: calc(100% - 32px);
+}
+.setzen-hinweis button { background: none; border: 1px solid currentColor; border-radius: 999px; padding: 4px 10px; cursor: pointer; color: inherit; }
+.ring-label { font: 500 10px/1 var(--f-daten); color: var(--hotel); background: color-mix(in srgb, var(--flaeche) 85%, transparent); padding: 1px 3px; border-radius: 3px; white-space: nowrap; }
+
+/* Marker */
+.pin { display: grid; place-items: center; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,.35); position: relative; }
+.pin svg { width: 60%; height: 60%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pin.fix { background: var(--fix); color: #fff; border: 2px solid #fff; }
+.pin.idee { background: var(--flaeche); color: var(--idee); border: 3px solid var(--idee); }
+.pin.privat { background: var(--privat); color: #fff; border: 2px solid #fff; }
+.pin.vorschlag { background: var(--flaeche); color: var(--unklar); border: 3px dashed var(--unklar); }
+.pin .badge {
+  position: absolute; right: -9px; top: -8px; min-width: 18px; height: 18px; border-radius: 9px; padding: 0 4px;
+  background: var(--idee); color: #fff; font: 700 10px/16px var(--f-text); text-align: center; border: 1.5px solid #fff; white-space: nowrap;
+}
+.pin-hotel { width: 40px; height: 40px; border-radius: 10px; background: var(--hotel); color: #fff; border: 2.5px solid #fff; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.35); flex: none; }
+.pin-hotel svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Bausteine */
+.glyph { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+h2.titel { margin: 0; font: 800 26px/1.1 var(--f-anzeige); text-wrap: balance; }
+h3.abschnitt { margin: 0 0 6px; font: 700 12.5px/1.2 var(--f-text); letter-spacing: .08em; text-transform: uppercase; color: var(--tinte-2); }
+.leer { color: var(--tinte-2); margin: 0; }
+.karte { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 14px; overflow: hidden; }
+.eintrag {
+  width: 100%; display: grid; grid-template-columns: 36px 1fr auto; gap: 12px; align-items: center; text-align: left;
+  background: none; border: 0; padding: 12px 14px; cursor: pointer;
+}
+.eintrag + .eintrag, .abst + .abst { border-top: 1px solid var(--linie); }
+.ikon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: #fff; flex: none; }
+.ikon.fix { background: var(--fix); } .ikon.idee { background: var(--idee); } .ikon.privat { background: var(--privat); } .ikon.vorschlag { background: var(--unklar); }
+.eintrag-name { font: 700 16px/1.25 var(--f-text); min-width: 0; overflow-wrap: anywhere; }
+.eintrag-sub { display: block; font: 400 12.5px/1.35 var(--f-text); color: var(--tinte-2); margin-top: 2px; }
+.rechts { font: 500 12.5px/1.2 var(--f-daten); color: var(--tinte-2); text-align: right; white-space: nowrap; }
+.status { display: inline-flex; align-items: center; gap: 6px; font: 700 12.5px/1 var(--f-text); border-radius: 999px; padding: 5px 9px; }
+.status.fix { background: color-mix(in srgb, var(--fix) 14%, transparent); color: var(--fix); }
+.status.idee { background: color-mix(in srgb, var(--idee) 16%, transparent); color: var(--idee); }
+.status.privat { background: color-mix(in srgb, var(--privat) 14%, transparent); color: var(--privat); }
+.status.vorschlag { background: color-mix(in srgb, var(--unklar) 16%, transparent); color: var(--unklar); }
+.avatare { display: inline-flex; }
+.av {
+  width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; font: 700 12.5px/1 var(--f-text); color: #fff;
+  border: 2px solid var(--flaeche); margin-left: -6px; flex: none;
+}
+.av:first-child { margin-left: 0; }
+.av.nein { opacity: .35; }
+.av.offen { background: var(--linie) !important; color: var(--tinte-2); }
+.knopf {
+  border: 1.5px solid var(--linie); background: var(--flaeche); border-radius: 10px; padding: 10px 14px; cursor: pointer;
+  font: 700 16px/1.1 var(--f-text); display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; color: var(--tinte);
+}
+.knopf.voll { background: var(--tinte); border-color: var(--tinte); color: var(--grund); }
+.knopf.ja { background: var(--ja); border-color: var(--ja); color: #fff; }
+.knopf.nein { color: var(--nein); border-color: color-mix(in srgb, var(--nein) 50%, var(--linie)); }
+.knopf.klein { padding: 7px 10px; font-size: 12.5px; border-radius: 8px; }
+.knopf[aria-pressed="true"] { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tinte) 25%, transparent); }
+.reihe { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.segment { display: flex; gap: 4px; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 12px; padding: 4px; }
+.segment button { flex: 1 1 0; min-width: 0; border: 0; background: none; border-radius: 9px; padding: 9px 6px; font: 700 12.5px/1.1 var(--f-text); cursor: pointer; color: var(--tinte-2); }
+.segment button[aria-pressed="true"] { background: var(--tinte); color: var(--grund); }
+.hinweis { font: 400 12.5px/1.45 var(--f-text); color: var(--tinte-2); border-left: 3px solid var(--linie); padding-left: 10px; margin: 0; }
+
+/* Plan */
+.stopp-block { display: grid; gap: 10px; }
+.hotel-kopf { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; padding: 14px; }
+.hotel-kopf .pin-hotel { width: 44px; height: 44px; }
+.hotel-name { font: 800 20px/1.15 var(--f-anzeige); }
+.hotel-zeit { font: 500 12.5px/1.45 var(--f-daten); color: var(--tinte-2); }
+.tag { display: grid; grid-template-columns: 58px 1fr; border-top: 1px solid var(--linie); }
+.tag-datum { padding: 12px 0 12px 14px; font: 500 12.5px/1.35 var(--f-daten); color: var(--tinte-2); }
+.tag-datum b { display: block; font: 800 20px/1 var(--f-anzeige); color: var(--tinte); }
+.tag.heute { background: color-mix(in srgb, var(--hotel) 7%, transparent); }
+.tag.heute .tag-datum b { color: var(--hotel); }
+.tag-inhalt { min-width: 0; }
+.tag-inhalt .eintrag { padding-left: 4px; }
+.tag-leer { padding: 14px 14px 14px 4px; color: var(--tinte-2); font-size: 12.5px; }
+.reisetag { font: 500 12.5px/1.3 var(--f-daten); color: var(--tinte-2); text-align: center; padding: 2px 0; }
+
+/* Abstimmung */
+.balken { height: 6px; border-radius: 3px; background: var(--linie); overflow: hidden; display: flex; margin: 0 14px 12px 62px; }
+.balken i { display: block; height: 100%; }
+
+/* Check */
+.matrix-wrap { overflow-x: auto; }
+.matrix { width: 100%; border-collapse: collapse; }
+.matrix th, .matrix td { padding: 10px 4px; border-top: 1px solid var(--linie); text-align: center; }
+.matrix th:first-child, .matrix td:first-child { text-align: left; padding-left: 14px; }
+.matrix thead th { border-top: 0; }
+.matrix td:first-child { font: 700 16px/1.3 var(--f-text); min-width: 130px; }
+.matrix td:first-child small { display: block; font: 400 12.5px/1.35 var(--f-text); color: var(--tinte-2); }
+.haken { width: 34px; height: 34px; border-radius: 9px; border: 2px solid var(--linie); background: var(--flaeche); cursor: pointer; display: inline-grid; place-items: center; }
+.haken:disabled { cursor: default; }
+.haken[aria-pressed="true"] { background: var(--ja); border-color: var(--ja); color: #fff; }
+.haken svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.haken[aria-pressed="true"] svg { opacity: 1; }
+
+/* Pinnwand */
+.notiz { padding: 14px; display: grid; gap: 6px; }
+.notiz b { font: 800 20px/1.15 var(--f-anzeige); }
+
+/* Reiter */
+.reiter {
+  display: grid; grid-template-columns: repeat(5, 1fr); background: var(--flaeche); border-top: 1px solid var(--linie);
+  padding-left: max(4px, env(safe-area-inset-left, 0px)); padding-right: max(4px, env(safe-area-inset-right, 0px));
+}
+.reiter button { background: none; border: 0; padding: 8px 2px 9px; cursor: pointer; display: grid; justify-items: center; gap: 3px; color: var(--tinte-2); font: 700 12.5px/1 var(--f-text); position: relative; }
+.reiter button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.reiter button[aria-selected="true"] { color: var(--tinte); }
+.reiter button[aria-selected="true"] svg { stroke-width: 2.4; }
+.zahl { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 17px; height: 17px; border-radius: 9px; padding: 0 4px; background: var(--privat); color: #fff; font: 700 10px/17px var(--f-text); }
+
+/* Detail */
+dialog.detail {
+  border: 0; padding: 0; background: var(--flaeche); color: var(--tinte); border-radius: 18px; box-shadow: var(--schatten);
+  width: min(94vw, 480px); max-height: 88vh; overflow-y: auto;
+}
+dialog.detail::backdrop { background: rgba(10, 18, 24, .45); }
+dialog.detail[open] { animation: rein .2s ease-out; }
+@keyframes rein { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.d-kopf { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; padding: 18px 18px 6px; align-items: start; }
+.d-kopf .ikon { width: 40px; height: 40px; }
+.zu { background: none; border: 0; font-size: 26px; line-height: 1; cursor: pointer; color: var(--tinte-2); padding: 2px 6px; }
+.d-teil { padding: 12px 18px; display: grid; gap: 10px; }
+.d-teil + .d-teil { border-top: 1px solid var(--linie); }
+.feld { display: grid; gap: 2px; text-align: left; background: none; border: 0; padding: 6px 8px; margin: 0 -8px; border-radius: 8px; cursor: pointer; width: calc(100% + 16px); }
+.feld:hover { background: color-mix(in srgb, var(--tinte) 5%, transparent); }
+.feld-wert { font: 400 16px/1.4 var(--f-text); overflow-wrap: anywhere; }
+.feld-wert.gross { font: 800 20px/1.2 var(--f-anzeige); }
+.feld-wert.auto { text-decoration: underline dashed var(--tinte-2); text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.herkunft { display: flex; align-items: center; gap: 6px; font: 400 12.5px/1.2 var(--f-text); color: var(--tinte-2); }
+.marke { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.marke.hand { background: var(--tinte); }
+.marke.beitrag { border: 2px solid var(--tinte); }
+.marke.auto { border: 2px dashed var(--tinte-2); }
+.marke.assistent { background: var(--fix); border-radius: 1px; transform: rotate(45deg); width: 8px; height: 8px; }
+.edit { display: grid; gap: 8px; }
+.edit input, .edit textarea, .edit select { width: 100%; background: var(--grund); border: 1.5px solid var(--linie); border-radius: 10px; padding: 10px 12px; font-size: 16px; }
+.edit textarea { min-height: 90px; resize: vertical; }
+.edit .reihe > input { flex: 1 1 0; min-width: 0; width: 0; }
+.edit .reihe > .knopf { flex: none; }
+.edit > *, .d-teil > * { min-width: 0; }
+.edit label { font: 700 12.5px/1.2 var(--f-text); color: var(--tinte-2); }
+.wahl { display: flex; flex-wrap: wrap; gap: 6px; }
+.wahl button { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--linie); background: var(--flaeche); border-radius: 999px; padding: 7px 12px; cursor: pointer; font: 700 12.5px/1 var(--f-text); }
+.wahl button[aria-pressed="true"] { background: var(--tinte); color: var(--grund); border-color: var(--tinte); }
+.wahl .glyph { width: 18px; height: 18px; }
+.stimmen-zeile { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
+.stimme { display: flex; align-items: center; gap: 8px; font: 400 12.5px/1.2 var(--f-text); }
+
+/* Willkommen */
+.willkommen { position: fixed; inset: 0; z-index: 2000; background: var(--grund); overflow-y: auto;
+  padding-block: calc(env(safe-area-inset-top, 0px) + 32px) calc(env(safe-area-inset-bottom, 0px) + 32px);
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.willkommen .innen { gap: 16px; max-width: 480px; }
+.willkommen h1 { margin: 0; font: 800 40px/1 var(--f-anzeige); text-wrap: balance; }
+.willkommen p { margin: 0; color: var(--tinte-2); }
+.willkommen h3 { margin: 8px 0 0; font: 800 20px/1.2 var(--f-anzeige); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1.5px solid var(--linie); background: var(--flaeche); border-radius: 999px; padding: 9px 14px; cursor: pointer; font: 700 16px/1 var(--f-text); display: inline-flex; gap: 6px; align-items: center; }
+.chip[aria-pressed="true"] { background: var(--tinte); color: var(--grund); border-color: var(--tinte); }
+.toast { position: fixed; z-index: 3000; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); transform: translateX(-50%);
+  background: var(--tinte); color: var(--grund); padding: 10px 16px; border-radius: 10px; font: 700 16px/1.25 var(--f-text); box-shadow: var(--schatten); width: max-content; max-width: calc(100vw - 32px); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Ergänzungen: Einwerfen, Suche, Reisen, Kommentare, Events */
+.karte-knoepfe { position: absolute; z-index: 500; right: max(14px, env(safe-area-inset-right, 0px)); bottom: 84px; display: grid; gap: 10px; }
+.rund { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--flaeche); color: var(--tinte); box-shadow: var(--schatten); display: grid; place-items: center; cursor: pointer; }
+.rund svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pin.event { border-radius: 8px; transform: rotate(45deg); }
+.pin.event svg { transform: rotate(-45deg); }
+.pin.event .badge { transform: rotate(-45deg); }
+.offline { position: fixed; z-index: 2500; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 6px); transform: translateX(-50%); background: var(--tinte); color: var(--grund); border-radius: 999px; padding: 4px 12px; font: 700 12.5px/1.4 var(--f-text); }
+.kopfzeile { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.reise-knopf { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--linie); background: var(--flaeche); border-radius: 999px; padding: 6px 12px; font: 700 12.5px/1.2 var(--f-text); cursor: pointer; max-width: 100%; }
+.reise-knopf b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aktionen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.aktion { display: grid; gap: 4px; text-align: left; border: 1px solid var(--linie); background: var(--flaeche); border-radius: 14px; padding: 14px; cursor: pointer; }
+.aktion b { font: 800 16px/1.2 var(--f-anzeige); }
+.aktion span { font: 400 12.5px/1.35 var(--f-text); color: var(--tinte-2); }
+.aktion.haupt { grid-column: 1 / -1; background: var(--tinte); color: var(--grund); border-color: var(--tinte); }
+.aktion.haupt span { color: color-mix(in srgb, var(--grund) 75%, transparent); }
+.vorschlag-box { border: 2px dashed var(--unklar); border-radius: 12px; padding: 12px; display: grid; gap: 10px; }
+.vorschlag-box h3 { margin: 0; font: 800 16px/1.2 var(--f-anzeige); }
+.kommentar { display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start; font: 400 16px/1.4 var(--f-text); }
+.kommentar small { display: block; font: 400 12.5px/1.3 var(--f-text); color: var(--tinte-2); }
+.leute { display: grid; }
+.person-zeile { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding: 10px 14px; }
+.person-zeile + .person-zeile { border-top: 1px solid var(--linie); }
+.person-zeile .av { width: 28px; height: 28px; }
+.link-feld { font: 500 12.5px/1.4 var(--f-daten); background: var(--grund); border: 1px dashed var(--linie); border-radius: 8px; padding: 8px 10px; overflow-wrap: anywhere; user-select: all; }
+.event-tag { font: 700 10px/1 var(--f-daten); letter-spacing: .06em; text-transform: uppercase; color: var(--idee); }
+.check-neu { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--linie); }
+.check-neu input { flex: 1 1 0; min-width: 0; background: var(--grund); border: 1.5px solid var(--linie); border-radius: 10px; padding: 9px 12px; font-size: 16px; }
+.such-feld { width: 100%; background: var(--grund); border: 1.5px solid var(--linie); border-radius: 12px; padding: 12px 14px; font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="leiste" id="leiste" aria-label="Reiseabschnitte"></header>
+  <main>
+    <section class="ansicht" id="ansicht-karte" aria-label="Karte">
+      <div id="karte"></div>
+      <div class="ebenen" id="ebenen" role="group" aria-label="Was die Karte zeigt"></div>
+      <div class="karte-knoepfe">
+        <button class="rund" id="suche-knopf" aria-label="Suchen"><svg viewBox="0 0 24 24"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Z M15.5 15.5 20 20"/></svg></button>
+        <button class="rund" id="hier-knopf" aria-label="Zum aktuellen Ziel"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/></svg></button>
+      </div>
+      <button class="plus" id="plus">+ Eintrag</button>
+      <div class="setzen-hinweis" id="setzen" hidden><span id="setzen-text">Tipp auf die Karte, wo es ist</span> <button id="setzen-ab">abbrechen</button></div>
+    </section>
+    <section class="ansicht rollen" id="ansicht-plan" aria-label="Plan" hidden><div class="innen" id="plan"></div></section>
+    <section class="ansicht rollen" id="ansicht-ich" aria-label="Meins" hidden><div class="innen" id="ich"></div></section>
+    <section class="ansicht rollen" id="ansicht-familie" aria-label="Gruppe" hidden><div class="innen" id="familie"></div></section>
+    <section class="ansicht rollen" id="ansicht-check" aria-label="Checkliste" hidden><div class="innen" id="check"></div></section>
+  </main>
+  <nav class="reiter" role="tablist" aria-label="Ansichten">
+    <button role="tab" data-ansicht="karte" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z M9 4v14 M15 6v14"/></svg>Karte</button>
+    <button role="tab" data-ansicht="plan" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4Z M4 9h16 M8 3v4 M16 3v4 M8 13h3 M8 16h6"/></svg>Plan</button>
+    <button role="tab" data-ansicht="ich" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg>Meins<span class="zahl" id="zahl-ich" hidden></span></button>
+    <button role="tab" data-ansicht="familie" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M17 11a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z M2.5 20c.5-3.5 3-5.5 5.5-5.5s5 2 5.5 5.5 M14 15c1-.6 2-.9 3-.9 2.2 0 4 1.7 4.5 4.9"/></svg>Gruppe<span class="zahl" id="zahl-familie" hidden></span></button>
+    <button role="tab" data-ansicht="check" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5Z M8.5 9l1.5 1.5L13 7.5 M8.5 15l1.5 1.5 3-3"/></svg>Check</button>
+  </nav>
+</div>
+<dialog class="detail" id="detail"></dialog>
+<div class="willkommen" id="willkommen" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="offline" id="offline" hidden>Offline · du siehst den letzten Stand</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const DATEN = {"_hinweis":"Einzige Datenquelle. index.html wird daraus gebaut (tools/bauen.py), nie von Hand bearbeiten. ALLES mit platzhalter=true ist erfunden: Die Platzhalter-Ziele liegen absichtlich in Österreich, damit sie niemand für die echte Reise hält.","reise":{"titel":"Familienurlaub","platzhalter":true},"kategorien":[{"id":"essen","name":"Essen"},{"id":"nightlife","name":"Nightlife"},{"id":"tempel","name":"Tempel"},{"id":"sehenswert","name":"Sehenswürdigkeiten"},{"id":"praktisch","name":"Praktisch"}],"personen":[{"id":"pa","name":"Person A","token":"DSWr1lYV61eQQrqO","platzhalter":true},{"id":"pb","name":"Person B","token":"xbz3bRfU1byuNDkB","platzhalter":true},{"id":"pc","name":"Person C","token":"I7jgZPz2w1sNm50o","platzhalter":true},{"id":"pd","name":"Person D","token":"PxxGuJzyXxRs76gb","platzhalter":true}],"regionen":[{"id":"r1","name":"Ziel 1","lat":48.2082,"lng":16.3738,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.2005,"lng":16.369,"von":"2026-10-12","bis":"2026-10-16"},"platzhalter":true},{"id":"r2","name":"Ziel 2","lat":48.3069,"lng":14.2858,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.303,"lng":14.29,"von":"2026-10-16","bis":"2026-10-20"},"platzhalter":true},{"id":"r3","name":"Ziel 3","lat":47.8095,"lng":13.055,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.805,"lng":13.042,"von":"2026-10-20","bis":"2026-10-25"},"platzhalter":true},{"id":"r4","name":"Ziel 4","lat":47.2692,"lng":11.4041,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.265,"lng":11.395,"von":"2026-10-25","bis":"2026-10-29"},"platzhalter":true},{"id":"r5","name":"Ziel 5","lat":47.0707,"lng":15.4395,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.067,"lng":15.43,"von":"2026-10-29","bis":"2026-11-02"},"platzhalter":true}],"spots":[{"id":"s-b01","region":"r1","kategorie":"essen","name":"Beispiel: Nudelstand","beschreibung":"Platzhalter. Ein Fixpunkt: von der Familie abgestimmt, mit Termin.","stufe":"fix","termin":{"datum":"2026-10-13","zeit":"19:00"},"quelle_url":null,"von":"pa","lat":48.21,"lng":16.378,"stimmen":{"pa":"ja","pb":"ja","pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b02","region":"r1","kategorie":"tempel","name":"Beispiel: Tempel am Hang","beschreibung":"Platzhalter. Eine Idee zur Abstimmung. Kategorie und Ort hat die Automatik vorgeschlagen, deshalb gestrichelt.","stufe":"idee","termin":null,"quelle_url":null,"von":"pb","lat":48.215,"lng":16.36,"stimmen":{"pb":"ja","pc":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pb"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b03","region":"r1","kategorie":"praktisch","name":"Beispiel: Rollerverleih","beschreibung":"Platzhalter. Person A fragt nur Person C: machen wir das zu zweit?","stufe":"idee","termin":null,"quelle_url":null,"von":"pa","lat":48.196,"lng":16.382,"stimmen":{"pa":"ja"},"herkunft":{"name":{"quelle":"hand","von":"pa"},"beschreibung":{"quelle":"hand","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":["pa","pc"]},{"id":"s-b04","region":"r2","kategorie":"nightlife","name":"Beispiel: Bar am Wasser","beschreibung":"Platzhalter. Nur für Person A: selbst auf Instagram gesehen, nicht abgestimmt.","stufe":"privat","termin":null,"quelle_url":null,"von":"pa","lat":48.31,"lng":14.295,"stimmen":{},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b05","region":"r3","kategorie":"sehenswert","name":"Beispiel: Aussichtspunkt","beschreibung":"Platzhalter.","stufe":"fix","termin":{"datum":"2026-10-22","zeit":null},"quelle_url":null,"von":"pd","lat":47.795,"lng":13.047,"stimmen":{"pa":"ja","pb":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b06","region":"r3","kategorie":"essen","name":"Beispiel: Markt am Abend","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pc","lat":47.8,"lng":13.04,"stimmen":{"pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pc"},"beschreibung":{"quelle":"beitrag","von":"pc"},"kategorie":{"quelle":"hand","von":"pc"},"ort":{"quelle":"hand","von":"pc"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b07","region":"r4","kategorie":"sehenswert","name":"Beispiel: Wasserfall","beschreibung":"Platzhalter. Ein Beitrag, bei dem die Automatik nur rät: wartet auf Bestätigung.","stufe":"vorschlag","termin":null,"quelle_url":null,"von":"pb","lat":47.28,"lng":11.42,"stimmen":{},"herkunft":{"name":{"quelle":"auto"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b08","region":"r5","kategorie":"nightlife","name":"Beispiel: Rooftop-Bar","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pd","lat":47.073,"lng":15.442,"stimmen":{"pd":"ja","pa":"ja","pb":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":"alle"}],"pinnwand":[{"id":"t-b01","titel":"Beispiel: Was man im Supermarkt kaufen muss","text":"Platzhalter. So landet ein Tipp ohne festen Ort hier, zum Beispiel die Snack-Liste aus einem TikTok.","von":"pc","region":null,"quelle_url":null,"herkunft":{"titel":{"quelle":"beitrag","von":"pc"},"text":{"quelle":"beitrag","von":"pc"}},"platzhalter":true}],"checkliste":{"punkte":[{"id":"c-pass","text":"Reisepass gültig","hinweis":"Nötige Restlaufzeit je Land prüfen [ungeprüft]"},{"id":"c-einreise","text":"Einreise / Visum geklärt","hinweis":"Regeln je Ziel-Land prüfen [ungeprüft]"},{"id":"c-fuehrerschein","text":"Internationaler Führerschein","hinweis":"Nur wer Roller oder Auto fahren will"},{"id":"c-versicherung","text":"Reiseversicherung","hinweis":null},{"id":"c-karte","text":"Bankkarte fürs Ausland freigeschaltet","hinweis":null}],"erledigt":{"c-pass":["pa","pb"],"c-versicherung":["pa"]}}};
+const VERSION = "ef8d2dfdfd";
+const MODUS = "vorschau"; // "vorschau": Personenwechsel ohne Link erlaubt; "familie": nur per persönlichem Link
+
+/* ---------- Grundlagen ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const speicher = {
+  lesen(k, f) { try { const v = localStorage.getItem("fk3:" + k); return v == null ? f : JSON.parse(v); } catch { return f; } },
+  schreiben(k, v) { try { localStorage.setItem("fk3:" + k, JSON.stringify(v)); } catch {} },
+  weg(k) { try { localStorage.removeItem("fk3:" + k); } catch {} },
+};
+function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.z); toast.z = setTimeout(() => (el.hidden = true), 2600); }
+const farbe = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const neueId = (p) => p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const zufallsToken = () => { const a = new Uint8Array(12); crypto.getRandomValues(a); return [...a].map((b) => "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 56]).join(""); };
+
+const GLYPHEN = {
+  essen: "M3 12h18a9 7.5 0 0 1-18 0Z M8 20h8 M13.5 3.5l-2.5 6.5 M18.5 4l-4.5 6",
+  nightlife: "M4 4h16l-8 9Z M12 13v7 M8 20.5h8 M7.5 7.5h9",
+  tempel: "M2.5 9.5 12 3.5l9.5 6Z M5 9.5v2h14v-2 M6.5 11.5 4 14.5h16l-2.5-3 M6.5 14.5v6 M17.5 14.5v6 M10 20.5v-3.5h4v3.5 M3.5 20.5h17",
+  sehenswert: "M12 2.8l2.7 5.8 6.4.7-4.8 4.3 1.4 6.3L12 16.7l-5.7 3.2 1.4-6.3-4.8-4.3 6.4-.7Z",
+  praktisch: "M14.5 6.5a4 4 0 0 0-5.3 5.3L3.5 17.5l3 3 5.7-5.7a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4Z",
+  hotel: "M3 18V8 M3 14h18v4 M21 14v-2a3 3 0 0 0-3-3h-7v5 M7 12.5a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6Z",
+  tipp: "M9 18h6 M10 21h4 M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z",
+};
+const svg = (k, cls = "glyph") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${GLYPHEN[k] || GLYPHEN.sehenswert}"/></svg>`;
+const KAT = Object.fromEntries(DATEN.kategorien.map((k) => [k.id, k]));
+const PFARBEN = ["#2a7de1", "#e0602b", "#2f9e5b", "#9b51e0", "#c99a06", "#d23f6b", "#14879b", "#6b7a2a"];
+
+/* ---------- Datum und Entfernung ---------- */
+const tagAus = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const TAG = 864e5;
+const heute = (() => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); })();
+const WT = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+const kurz = (d) => `${d.getDate()}.${d.getMonth() + 1}.`;
+const tagText = (s) => { const d = tagAus(s); return `${WT[d.getDay()]} ${kurz(d)}`; };
+const spanne = (h) => `${kurz(tagAus(h.von))}–${kurz(tagAus(h.bis))}`;
+const naechte = (h) => Math.round((tagAus(h.bis) - tagAus(h.von)) / TAG);
+const plusTag = (d, n = 1) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+function km(a, b) {
+  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+const kmText = (d) => (d < 1 ? `${Math.max(50, Math.round((d * 1000) / 50) * 50)} m` : `${d.toFixed(d < 10 ? 1 : 0).replace(".", ",")} km`);
+
+/* ==========================================================================
+   Lokale Datenbank. Gleiche Form wie später die Supabase-Tabellen
+   (personen, reisen mit mitglieder, ziele, eintraege, pinnwand, checkliste).
+   Alle Personen auf diesem Gerät teilen sie, damit sich Einladen und Abstimmen
+   in der Vorschau mit Personenwechsel echt durchspielen lassen.
+   ========================================================================== */
+const WELT_KEY = "welt";
+function saat() {
+  const reiseId = "reise-1";
+  return {
+    v: 1,
+    personen: DATEN.personen.map((p) => ({ id: p.id, name: p.name, token: p.token, platzhalter: !!p.platzhalter })),
+    reisen: [{ id: reiseId, titel: DATEN.reise.titel, platzhalter: !!DATEN.reise.platzhalter,
+      mitglieder: DATEN.personen.map((p, i) => ({ person: p.id, rolle: i === 0 ? "planer" : "mitreisend" })) }],
+    ziele: DATEN.regionen.map((r) => ({ ...r, reise: reiseId })),
+    eintraege: DATEN.spots.map((s) => ({ art: "ort", kommentare: [], ...s, reise: reiseId })),
+    pinnwand: DATEN.pinnwand.map((t) => ({ ...t, reise: reiseId })),
+    checkliste: { [reiseId]: { punkte: DATEN.checkliste.punkte.map((c) => ({ ...c })), erledigt: JSON.parse(JSON.stringify(DATEN.checkliste.erledigt)) } },
+  };
+}
+let welt = speicher.lesen(WELT_KEY, null) || saat();
+const sichern = () => speicher.schreiben(WELT_KEY, welt);
+let ich = null, reise = null;
+const P = (id) => welt.personen.find((p) => p.id === id);
+const pfarbe = (id) => PFARBEN[Math.max(0, welt.personen.findIndex((p) => p.id === id)) % PFARBEN.length];
+const kuerzel = (id) => { const n = P(id)?.name || "?"; return n.startsWith("Person ") ? n.slice(7, 9) : n.slice(0, 2); };
+const av = (id, cls = "") => `<span class="av ${cls}" style="background:${pfarbe(id)}" title="${esc(P(id)?.name)}">${esc(kuerzel(id))}</span>`;
+const nameVon = (id) => (id === ich?.id ? "dir" : P(id)?.name || "?");
+const meineReisen = () => welt.reisen.filter((r) => r.mitglieder.some((m) => m.person === ich.id));
+const mitgliedIds = () => reise.mitglieder.map((m) => m.person);
+const rolle = (pid) => reise.mitglieder.find((m) => m.person === pid)?.rolle;
+
+/* Ziele der aktuellen Reise, nach Ankunft sortiert */
+const REIHE = [], REG = {};
+function neuLaden() {
+  if (!reise || !welt.reisen.includes(reise)) reise = meineReisen().find((r) => r.id === speicher.lesen("reise:" + ich.id, null)) || meineReisen()[0] || null;
+  REIHE.length = 0;
+  if (reise) REIHE.push(...welt.ziele.filter((z) => z.reise === reise.id).sort((a, b) => a.hotel.von.localeCompare(b.hotel.von)));
+  for (const k of Object.keys(REG)) delete REG[k];
+  for (const r of REIHE) REG[r.id] = r;
+}
+const aktuelleRegion = () => REIHE.find((r) => heute >= tagAus(r.hotel.von) && heute < tagAus(r.hotel.bis)) || null;
+const naechsteRegion = (p) => (REIHE.length ? REIHE.reduce((b, r) => (km(p, r.hotel) < km(p, b.hotel) ? r : b), REIHE[0]) : null);
+function tageVon(regionId) { const r = REG[regionId], t = []; if (!r) return t; for (let d = tagAus(r.hotel.von); d < tagAus(r.hotel.bis); d = plusTag(d)) t.push(d); return t; }
+
+/* Einträge */
+const INHALT = new Set(["name", "kategorie", "beschreibung", "ort"]);
+const eintrag = (id) => welt.eintraege.find((e) => e.id === id);
+function aendern(id, feld, wert) {
+  const e = eintrag(id); if (!e) return;
+  if (feld === "ort") { e.lat = wert.lat; e.lng = wert.lng; e.region = wert.region; }
+  else e[feld] = wert;
+  if (INHALT.has(feld)) e.herkunft = { ...(e.herkunft || {}), [feld]: { quelle: "hand", von: ich.id } };
+  e.geaendert = new Date().toISOString();
+  sichern();
+}
+const gruppe = (s) => (Array.isArray(s.geteilt_mit) ? s.geteilt_mit.filter((p) => mitgliedIds().includes(p)) : mitgliedIds());
+function sichtbarFuerMich(s) {
+  if (s.stufe === "privat" || s.stufe === "vorschlag") return s.von === ich.id;
+  if (s.stufe === "idee") return gruppe(s).includes(ich.id) || s.von === ich.id;
+  return true;
+}
+const sichtbar = () => (reise ? welt.eintraege.filter((e) => e.reise === reise.id && REG[e.region] && sichtbarFuerMich(e)) : []);
+function auszaehlen(s) {
+  const g = gruppe(s), st = s.stimmen || {}, ja = g.filter((p) => st[p] === "ja").length, nein = g.filter((p) => st[p] === "nein").length;
+  return { g, ja, nein, mehrheit: ja > g.length / 2 };
+}
+const offenFuerMich = (s) => s.stufe === "idee" && gruppe(s).includes(ich.id) && !(s.stimmen || {})[ich.id];
+const vomHotel = (s) => (s.lat != null && REG[s.region] ? km(s, REG[s.region].hotel) : null);
+
+function statusText(s) {
+  if (s.stufe === "fix") return { k: "fix", t: s.termin?.datum ? `Fix · ${tagText(s.termin.datum)}${s.termin.zeit ? " " + s.termin.zeit : ""}` : "Fix · noch ohne Tag" };
+  if (s.stufe === "idee") { const g = gruppe(s); return { k: "idee", t: g.length === mitgliedIds().length ? "Abstimmung · alle" : "Abstimmung · " + g.map((p) => (p === ich.id ? "du" : P(p)?.name)).join(" + ") }; }
+  if (s.stufe === "privat") return { k: "privat", t: "Nur ich" };
+  return { k: "vorschlag", t: "Noch unklar" };
+}
+function herkunftText(h) {
+  if (!h) return { k: "auto", t: "Herkunft unbekannt" };
+  const n = h.von ? nameVon(h.von) : "";
+  if (h.quelle === "hand") return { k: "hand", t: h.von === ich.id ? "von dir eingetragen" : "eingetragen von " + n };
+  if (h.quelle === "beitrag") return { k: "beitrag", t: "aus dem Beitrag von " + n };
+  if (h.quelle === "assistent") return { k: "assistent", t: "vom Assistenten vorgeschlagen" };
+  if (h.bestaetigt) return { k: "hand", t: "Vorschlag der Automatik, bestätigt von " + nameVon(h.bestaetigt) };
+  return { k: "auto", t: "Vorschlag der Automatik" };
+}
+
+/* ---------- Reiseleiste ---------- */
+let auswahl = null;
+function leisteZeichnen() {
+  const plus = `<button class="stopp stopp-neu" data-neu="1"><span class="stopp-nr">+</span><span class="stopp-name">Ziel</span><span class="stopp-zeit">anlegen</span></button>`;
+  if (!REIHE.length) { $("#leiste").innerHTML = plus; $("#leiste").onclick = () => zielDialog(null); return; }
+  const jetzt = aktuelleRegion();
+  $("#leiste").innerHTML =
+    `<button class="stopp" data-r="" aria-pressed="${!auswahl}"><span class="stopp-nr">${REIHE.length}</span><span class="stopp-name">${esc(reise.titel)}</span><span class="stopp-zeit">${kurz(tagAus(REIHE[0].hotel.von))}–${kurz(tagAus(REIHE[REIHE.length - 1].hotel.bis))}</span></button>` +
+    REIHE.map((r, i) => `<button class="stopp" data-r="${r.id}" aria-pressed="${auswahl === r.id}"><span class="stopp-nr">${i + 1}</span>
+      <span class="stopp-name">${esc(r.name)} ${jetzt === r ? '<span class="heute-mark">heute</span>' : ""}</span>
+      <span class="stopp-zeit">${spanne(r.hotel)} · ${naechte(r.hotel)} N. ${r.platzhalter ? '<span class="pl">Platzhalter</span>' : ""}</span></button>`).join("") + plus;
+  $("#leiste").querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+  $("#leiste").onclick = (e) => { const b = e.target.closest(".stopp"); if (!b) return; if (b.dataset.neu) return zielDialog(null); auswahl = b.dataset.r || null; leisteZeichnen(); zielen(); planZeichnen(); };
+}
+
+/* ---------- Karte ---------- */
+let karte = null, schicht = null, setzModus = null;
+const ebenen = { fix: true, idee: true, privat: true, hotel: true };
+function karteStart() {
+  if (!window.L) { $("#karte").innerHTML = `<p class="hinweis" style="margin:16px">Die Karte braucht beim ersten Öffnen einmal Netz.</p>`; return; }
+  karte = L.map("karte", { zoomControl: false }).setView([20, 0], 2);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(karte);
+  schicht = L.layerGroup().addTo(karte);
+  karte.on("click", (e) => { if (setzModus) { const f = setzModus; setzen(null); f({ lat: +e.latlng.lat.toFixed(6), lng: +e.latlng.lng.toFixed(6) }); } });
+  zielen(false);
+}
+function pinHtml(s) {
+  const g = s.stufe === "fix" ? 34 : 30, z = s.stufe === "idee" ? auszaehlen(s) : null;
+  return `<div class="pin ${s.stufe} ${s.art === "event" ? "event" : ""}" style="width:${g}px;height:${g}px">${svg(s.kategorie, "")}${z ? `<span class="badge">${z.ja}/${z.g.length}</span>` : ""}</div>`;
+}
+function karteZeichnen() {
+  if (!karte) return;
+  schicht.clearLayers();
+  const hf = farbe("--hotel");
+  if (REIHE.length > 1) L.polyline(REIHE.map((r) => [r.hotel.lat, r.hotel.lng]), { color: hf, weight: 2.5, dashArray: "6 8", opacity: 0.8, interactive: false }).addTo(schicht);
+  if (ebenen.hotel) for (const [i, r] of REIHE.entries()) {
+    if (auswahl === r.id) for (const rad of [1, 3, 5]) {
+      L.circle([r.hotel.lat, r.hotel.lng], { radius: rad * 1000, color: hf, weight: 1.2, dashArray: "4 6", fill: rad === 1, fillOpacity: 0.06, interactive: false }).addTo(schicht);
+      L.marker([r.hotel.lat + rad / 111.2, r.hotel.lng], { interactive: false, icon: L.divIcon({ className: "", html: `<span class="ring-label">${rad} km</span>`, iconSize: [36, 14], iconAnchor: [18, 7] }) }).addTo(schicht);
+    }
+    L.marker([r.hotel.lat, r.hotel.lng], { zIndexOffset: 1000, title: r.hotel.name, icon: L.divIcon({ className: "", html: `<div class="pin-hotel">${svg("hotel", "")}</div>`, iconSize: [40, 40], iconAnchor: [20, 20] }) })
+      .on("click", () => { if (setzModus) return; auswahl = r.id; leisteZeichnen(); zielen(); planZeichnen(); hotelDetail(r, i); }).addTo(schicht);
+  }
+  for (const s of sichtbar()) {
+    if (s.lat == null || !ebenen[s.stufe === "vorschlag" ? "privat" : s.stufe]) continue;
+    const g = s.stufe === "fix" ? 34 : 30;
+    L.marker([s.lat, s.lng], { title: s.name, zIndexOffset: s.stufe === "fix" ? 500 : 0, icon: L.divIcon({ className: "", html: pinHtml(s), iconSize: [g, g], iconAnchor: [g / 2, g / 2] }) })
+      .on("click", () => { if (!setzModus) detail(s.id); }).addTo(schicht);
+  }
+}
+function zielen(sanft = true) {
+  if (!karte) return;
+  if (!REIHE.length) { karte.setView([20, 0], 2); return karteZeichnen(); }
+  let b;
+  if (auswahl && REG[auswahl]) {
+    const r = REG[auswahl];
+    b = L.latLng(r.hotel.lat, r.hotel.lng).toBounds(7000);
+    for (const s of sichtbar()) if (s.region === r.id && s.lat != null) b.extend([s.lat, s.lng]);
+  } else b = L.latLngBounds(REIHE.map((r) => [r.hotel.lat, r.hotel.lng]));
+  if (sanft && !matchMedia("(prefers-reduced-motion: reduce)").matches) karte.flyToBounds(b, { padding: [30, 70], duration: 0.8, maxZoom: 15 });
+  else karte.fitBounds(b, { padding: [30, 70], maxZoom: 15 });
+  karteZeichnen();
+}
+function ebenenZeichnen() {
+  const def = [["fix", "Fix", "--fix"], ["idee", "Abstimmung", "--idee"], ["privat", "Nur ich", "--privat"], ["hotel", "Hotels", "--hotel"]];
+  $("#ebenen").innerHTML = def.map(([k, t, v]) => `<button class="ebene" data-e="${k}" aria-pressed="${ebenen[k]}"><i style="background:var(${v})"></i>${t}</button>`).join("");
+  $("#ebenen").onclick = (e) => { const b = e.target.closest("[data-e]"); if (!b) return; ebenen[b.dataset.e] = !ebenen[b.dataset.e]; ebenenZeichnen(); karteZeichnen(); };
+}
+function setzen(fertig, text = "Tipp auf die Karte, wo es ist") {
+  setzModus = fertig; $("#setzen").hidden = !fertig; $("#plus").hidden = !!fertig; $("#setzen-text").textContent = text;
+  $("#karte").style.cursor = fertig ? "crosshair" : "";
+  if (fertig) zeigen("karte");
+}
+$("#plus").onclick = () => einwerfen();
+$("#setzen-ab").onclick = () => setzen(null);
+$("#suche-knopf").onclick = () => suche();
+$("#hier-knopf").onclick = () => { auswahl = aktuelleRegion()?.id || auswahl; leisteZeichnen(); zielen(); };
+
+/* ---------- Listenzeile ---------- */
+function zeile(s, rechts = "") {
+  const st = statusText(s), d = vomHotel(s), r = REG[s.region];
+  const ev = s.art === "event" && s.termin?.datum && s.stufe !== "fix" ? ` · Event ${tagText(s.termin.datum)}` : "";
+  return `<button class="eintrag" data-id="${s.id}">
+    <span class="ikon ${s.stufe}">${svg(s.kategorie)}</span>
+    <span class="eintrag-name">${esc(s.name || "Ohne Namen")}<span class="eintrag-sub">${esc(st.t)}${ev} · ${REIHE.indexOf(r) + 1}. ${esc(r?.name || "")}${d != null ? " · " + kmText(d) + " vom Hotel" : ""}</span></span>
+    <span class="rechts">${rechts}</span></button>`;
+}
+const binden = (w) => w.querySelectorAll(".eintrag[data-id]").forEach((b) => (b.onclick = () => detail(b.dataset.id)));
+
+/* ---------- Plan ---------- */
+function planZeichnen() {
+  if (!reise) { $("#plan").innerHTML = `<h2 class="titel">Keine Reise</h2><div><button class="knopf voll" id="erste-reise">+ Reise anlegen</button></div>`; $("#erste-reise").onclick = () => reiseDialog(); return; }
+  const alleE = sichtbar(), fix = alleE.filter((s) => s.stufe === "fix");
+  const events = alleE.filter((s) => s.art === "event" && s.stufe !== "fix" && s.termin?.datum);
+  const regionen = auswahl && REG[auswahl] ? [REG[auswahl]] : REIHE;
+  if (!REIHE.length) {
+    $("#plan").innerHTML = `<h2 class="titel">${esc(reise.titel)}</h2><p class="leer">Noch kein Ziel. Leg das erste an: Ort, Hotel, von wann bis wann.</p><div><button class="knopf voll" data-ziel-neu>+ Ziel anlegen</button></div>`;
+    $("#plan").querySelector("[data-ziel-neu]").onclick = () => zielDialog(null);
+    return;
+  }
+  $("#plan").innerHTML = `<h2 class="titel">${auswahl && REG[auswahl] ? esc(REG[auswahl].name) : esc(reise.titel)}</h2>` + regionen.map((r) => {
+    const i = REIHE.indexOf(r), ohne = fix.filter((s) => s.region === r.id && !s.termin?.datum);
+    return `<section class="stopp-block">
+      ${i > 0 && regionen.length > 1 ? `<div class="reisetag">Weiter nach ${esc(r.name)} · ${tagText(r.hotel.von)}</div>` : ""}
+      <div class="karte">
+        <div class="hotel-kopf"><div class="pin-hotel">${svg("hotel", "")}</div>
+          <div><div class="hotel-name">${i + 1}. ${esc(r.name)} <button class="knopf klein" data-ziel="${r.id}" style="float:right">ändern</button></div>
+          <div class="hotel-zeit">${esc(r.hotel.name)}<br>${spanne(r.hotel)} · ${naechte(r.hotel)} Nächte ${r.platzhalter ? '<span class="pl">Platzhalter</span>' : ""}</div></div></div>
+        ${tageVon(r.id).map((d) => {
+          const an = fix.filter((s) => s.termin?.datum === iso(d)).sort((a, b) => (a.termin.zeit || "99").localeCompare(b.termin.zeit || "99"));
+          const ev = events.filter((s) => s.termin.datum === iso(d));
+          const leer = !an.length && !ev.length;
+          return `<div class="tag ${+d === +heute ? "heute" : ""}"><div class="tag-datum"><b>${d.getDate()}.</b>${WT[d.getDay()]}${+d === +heute ? " · heute" : ""}</div>
+            <div class="tag-inhalt">${an.map((s) => zeile(s)).join("")}${ev.map((s) => zeile(s, '<span class="event-tag">Event</span>')).join("")}${leer ? `<div class="tag-leer">frei</div>` : ""}</div></div>`;
+        }).join("")}
+        ${ohne.length ? `<div class="tag"><div class="tag-datum"><b>?</b>ohne Tag</div><div class="tag-inhalt">${ohne.map((s) => zeile(s)).join("")}</div></div>` : ""}
+      </div></section>`;
+  }).join("") + `<div><button class="knopf voll" data-ziel-neu>+ Ziel hinzufügen</button></div>
+    <p class="hinweis">Im Plan steht, was fix ist, dazu Events mit Datum, auch wenn sie noch offen sind. Eine Idee wird fix, sobald die Mehrheit zustimmt und jemand einen Tag wählt.</p>`;
+  binden($("#plan"));
+  $("#plan").querySelectorAll("[data-ziel]").forEach((b) => (b.onclick = () => zielDialog(b.dataset.ziel)));
+  $("#plan").querySelector("[data-ziel-neu]").onclick = () => zielDialog(null);
+}
+
+/* ---------- Meins ---------- */
+function ichZeichnen() {
+  const l = sichtbar();
+  const anfragen = l.filter(offenFuerMich), privat = l.filter((s) => s.stufe === "privat");
+  const vonMir = l.filter((s) => s.stufe === "idee" && s.von === ich.id), unklar = l.filter((s) => s.stufe === "vorschlag" && s.von === ich.id);
+  $("#zahl-ich").textContent = anfragen.length + unklar.length; $("#zahl-ich").hidden = !(anfragen.length + unklar.length);
+  const block = (titel, liste, leer, rechts = () => "") => `<section><h3 class="abschnitt">${titel}</h3>${liste.length ? `<div class="karte">${liste.map((s) => zeile(s, rechts(s))).join("")}</div>` : `<p class="leer">${leer}</p>`}</section>`;
+  $("#ich").innerHTML = `<div class="kopfzeile"><h2 class="titel">Hallo ${esc(ich.name)}</h2>
+      ${MODUS === "vorschau" ? `<button class="reise-knopf" id="wechsel">${av(ich.id)} Person wechseln</button>` : ""}</div>
+    <button class="reise-knopf" id="reise-wahl">Reise: <b>${esc(reise?.titel || "keine")}</b> ▾</button>
+    <div class="aktionen">
+      <button class="aktion haupt" id="a-einwerfen"><b>+ Beitrag einwerfen</b><span>Link aus TikTok oder Instagram einfügen, eine Zeile dazu. Die App schlägt Ort und Kategorie vor.</span></button>
+      <button class="aktion" id="a-karte"><b>Auf der Karte</b><span>Einen Punkt selbst antippen</span></button>
+      <button class="aktion" id="a-suche"><b>Suchen</b><span>In allen Einträgen und Notizen</span></button>
+    </div>
+    ${anfragen.length ? block("Fragen an dich", anfragen, "", (s) => av(s.von)) : ""}
+    ${unklar.length ? block("Bitte bestätigen", unklar, "") : ""}
+    ${block("Meine Aktivitäten", privat, "Noch nichts. Wirf einen Beitrag ein oder tipp auf der Karte einen Punkt an.")}
+    ${block("Von mir zur Abstimmung", vonMir, "Noch nichts zur Abstimmung gegeben.", (s) => { const z = auszaehlen(s); return `${z.ja}/${z.g.length} ja`; })}
+    <div class="reihe"><button class="knopf klein" id="vorlieben">Meine Vorlieben</button>${MODUS === "vorschau" ? `<button class="knopf klein nein" id="zuruecksetzen">Vorschau zurücksetzen</button>` : ""}</div>
+    <p class="hinweis">Vorschau: Alles liegt auf diesem Gerät. Mit „Person wechseln“ spielst du durch, was die anderen sehen. Mit dem Online-Speicher sieht es dann jeder auf seinem eigenen Handy.</p>`;
+  binden($("#ich"));
+  $("#a-einwerfen").onclick = () => einwerfen();
+  $("#a-karte").onclick = () => naKarte();
+  $("#a-suche").onclick = () => suche();
+  $("#reise-wahl").onclick = () => reiseDialog();
+  $("#vorlieben").onclick = () => willkommen(true);
+  if ($("#wechsel")) $("#wechsel").onclick = () => personWaehlen();
+  if ($("#zuruecksetzen")) $("#zuruecksetzen").onclick = (ev) => {
+    const b = ev.currentTarget;
+    if (b.dataset.sicher) { speicher.weg(WELT_KEY); welt = saat(); sichern(); reise = null; neuLaden(); alles(); zielen(false); toast("Vorschau zurückgesetzt"); return; }
+    b.dataset.sicher = "1"; b.textContent = "Wirklich alles zurücksetzen?";
+  };
+}
+function naKarte() {
+  if (!REIHE.length) { toast("Leg zuerst ein Ziel an."); return zielDialog(null); }
+  setzen((p) => neuerEintrag({ ...p, region: naechsteRegion(p).id }));
+}
+function neuerEintrag(felder) {
+  const h = { quelle: "hand", von: ich.id };
+  const s = { id: neueId("s"), reise: reise.id, art: "ort", kategorie: null, name: "", beschreibung: "", stufe: "privat", termin: null, geteilt_mit: null,
+    quelle_url: null, von: ich.id, lat: null, lng: null, stimmen: {}, kommentare: [], herkunft: { name: h, beschreibung: h, kategorie: h, ort: h }, erstellt: new Date().toISOString(), ...felder };
+  welt.eintraege.push(s); sichern(); alles();
+  detail(s.id, s.name ? (s.kategorie ? null : "kategorie") : "name");
+  return s;
+}
+
+/* ---------- Gruppe: Abstimmen, Fix, Pinnwand, Leute ---------- */
+let famArt = "abstimmen";
+function familieZeichnen() {
+  if (!reise) { $("#familie").innerHTML = ""; return; }
+  const ideen = sichtbar().filter((s) => s.stufe === "idee").sort((a, b) => offenFuerMich(b) - offenFuerMich(a) || auszaehlen(b).ja - auszaehlen(a).ja);
+  const fix = sichtbar().filter((s) => s.stufe === "fix");
+  const tipps = welt.pinnwand.filter((t) => t.reise === reise.id);
+  const offen = ideen.filter(offenFuerMich).length;
+  $("#zahl-familie").textContent = offen; $("#zahl-familie").hidden = !offen;
+  const seg = `<div class="segment" id="fam-seg">${[["abstimmen", `Abstimmen ${ideen.length}`], ["fix", `Fix ${fix.length}`], ["pinnwand", `Tipps ${tipps.length}`], ["leute", `Leute ${reise.mitglieder.length}`]]
+    .map(([k, t]) => `<button data-a="${k}" aria-pressed="${famArt === k}">${t}</button>`).join("")}</div>`;
+  let inhalt = "";
+  if (famArt === "abstimmen") inhalt = ideen.length ? `<div class="karte">${ideen.map((s) => {
+    const z = auszaehlen(s), g = z.g.length, st = s.stimmen || {};
+    return `<div class="abst">${zeile(s, `<span class="avatare">${z.g.map((p) => av(p, st[p] === "ja" ? "" : st[p] === "nein" ? "nein" : "offen")).join("")}</span>`)}
+      <div class="balken"><i style="width:${(z.ja / g) * 100}%;background:var(--ja)"></i><i style="width:${(z.nein / g) * 100}%;background:var(--nein)"></i></div></div>`;
+  }).join("")}</div>` : `<p class="leer">Gerade steht nichts zur Abstimmung. Gib in „Meins“ eine Aktivität an alle oder an eine Person.</p>`;
+  if (famArt === "fix") inhalt = fix.length ? `<div class="karte">${fix.map((s) => zeile(s)).join("")}</div>` : `<p class="leer">Noch nichts fix.</p>`;
+  if (famArt === "pinnwand") inhalt = `<div><button class="knopf voll" id="tipp-neu">+ Tipp</button></div>` + tipps.map((t) => `<article class="karte notiz"><b>${esc(t.titel)}</b><span>${esc(t.text)}</span>
+    <span class="herkunft">${av(t.von)} ${esc(P(t.von)?.name)}${t.region && REG[t.region] ? " · " + esc(REG[t.region].name) : ""}</span>
+    ${t.quelle_url ? `<a class="knopf klein" href="${esc(t.quelle_url)}" target="_blank" rel="noopener noreferrer">Original ansehen</a>` : ""}</article>`).join("")
+    + `<p class="hinweis">Für Tipps ohne festen Ort: was man bei 7-Eleven kauft, nützliche Apps, Sätze in der Landessprache.</p>`;
+  if (famArt === "leute") inhalt = leuteHtml();
+  $("#familie").innerHTML = `<h2 class="titel">${esc(reise.titel)}</h2>${seg}${inhalt}`;
+  $("#fam-seg").onclick = (e) => { const b = e.target.closest("[data-a]"); if (b) { famArt = b.dataset.a; familieZeichnen(); } };
+  binden($("#familie"));
+  if ($("#tipp-neu")) $("#tipp-neu").onclick = () => tippDialog();
+  if (famArt === "leute") leuteBinden();
+}
+const linkFuer = (token) => location.href.split("#")[0] + "#" + token;
+function leuteHtml() {
+  const ichPlaner = rolle(ich.id) === "planer";
+  return `<div class="karte leute">${reise.mitglieder.map((m) => `<div class="person-zeile">${av(m.person)}
+      <div><b>${esc(P(m.person)?.name)}</b>${m.person === ich.id ? " (du)" : ""}<span class="eintrag-sub">${m.rolle === "planer" ? "plant mit, darf einladen" : "reist mit"}</span></div>
+      ${ichPlaner && m.person !== ich.id ? `<button class="knopf klein" data-link="${m.person}">Link</button>` : m.person === ich.id ? `<button class="knopf klein" data-link="${m.person}">Mein Link</button>` : ""}</div>`).join("")}</div>
+    <div id="link-anzeige"></div>
+    ${ichPlaner ? `<form class="edit karte" id="person-neu" style="padding:14px"><label for="p-name">Jemanden einladen</label>
+      <div class="reihe" style="flex-wrap:nowrap"><input id="p-name" placeholder="Vorname" autocomplete="off"><button class="knopf voll" type="submit">Einladen</button></div>
+      <span class="hinweis">Jeder bekommt einen eigenen Link. Er ist Ausweis und Zugang zugleich, ein Passwort gibt es nicht. Wird ein Link weitergegeben, kannst du ihn hier erneuern.</span></form>` : ""}`;
+}
+function leuteBinden() {
+  $("#familie").querySelectorAll("[data-link]").forEach((b) => (b.onclick = () => linkZeigen(b.dataset.link)));
+  const f = $("#person-neu");
+  if (f) f.onsubmit = (e) => {
+    e.preventDefault(); const name = $("#p-name").value.trim(); if (!name) return;
+    const p = { id: neueId("p"), name, token: zufallsToken() };
+    welt.personen.push(p); reise.mitglieder.push({ person: p.id, rolle: "mitreisend" }); sichern();
+    toast(`${name} eingeladen`); familieZeichnen(); linkZeigen(p.id);
+  };
+}
+function linkZeigen(pid) {
+  const p = P(pid), link = linkFuer(p.token), darfErneuern = rolle(ich.id) === "planer";
+  $("#link-anzeige").innerHTML = `<div class="karte" style="padding:14px;display:grid;gap:8px"><b>Link für ${esc(p.name)}</b><div class="link-feld">${esc(link)}</div>
+    <div class="reihe"><button class="knopf klein voll" id="l-kopie">Kopieren</button>${darfErneuern ? `<button class="knopf klein nein" id="l-neu">Link erneuern</button>` : ""}</div>
+    <span class="hinweis">${pid === ich.id ? "Damit kommst du auf jedem Gerät hinein." : `Schick ihn ${esc(p.name)} privat, z. B. im Familienchat.`}</span></div>`;
+  $("#l-kopie").onclick = () => kopieren(link);
+  if ($("#l-neu")) $("#l-neu").onclick = () => { p.token = zufallsToken(); sichern(); toast("Neuer Link. Der alte gilt nicht mehr."); linkZeigen(pid); };
+}
+function tippDialog() {
+  const d = oeffnen(`<div class="d-kopf"><span class="ikon idee">${svg("tipp")}</span><div><h2 class="titel" style="font-size:20px">Neuer Tipp</h2></div><button class="zu" aria-label="Schließen">&times;</button></div>
+    <form class="d-teil edit" id="tipp-form"><label for="t-titel">Worum geht's?</label><input id="t-titel" placeholder="z. B. Was man bei 7-Eleven kaufen muss" autocomplete="off">
+      <label for="t-text">Details</label><textarea id="t-text"></textarea>
+      <label for="t-link">Link (freiwillig)</label><input id="t-link" placeholder="https://…" inputmode="url">
+      <label for="t-ziel">Gehört zu</label><select id="t-ziel"><option value="">ganzer Reise</option>${REIHE.map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join("")}</select>
+      <div class="reihe"><button class="knopf voll" type="submit">Sichern</button></div></form>`);
+  $("#tipp-form").onsubmit = (e) => {
+    e.preventDefault(); const titel = $("#t-titel").value.trim(); if (!titel) return;
+    const link = $("#t-link").value.trim();
+    welt.pinnwand.push({ id: neueId("t"), reise: reise.id, titel, text: $("#t-text").value.trim(), von: ich.id, region: $("#t-ziel").value || null,
+      quelle_url: /^https:\/\//.test(link) ? link : null, herkunft: { titel: { quelle: "hand", von: ich.id }, text: { quelle: "hand", von: ich.id } } });
+    sichern(); d.close(); famArt = "pinnwand"; familieZeichnen(); toast("Tipp gespeichert");
+  };
+}
+
+/* ---------- Checkliste ---------- */
+function checkZeichnen() {
+  if (!reise) { $("#check").innerHTML = ""; return; }
+  const cl = (welt.checkliste[reise.id] ||= { punkte: [], erledigt: {} });
+  const P_ = reise.mitglieder.map((m) => m.person);
+  $("#check").innerHTML = `<h2 class="titel">Vor der Reise</h2>
+    <div class="karte"><div class="matrix-wrap"><table class="matrix"><thead><tr><th></th>${P_.map((p) => `<th>${av(p)}</th>`).join("")}</tr></thead><tbody>
+    ${cl.punkte.map((c) => `<tr><td>${esc(c.text)}${c.hinweis ? `<small>${esc(c.hinweis)}</small>` : ""}</td>
+      ${P_.map((p) => `<td><button class="haken" data-c="${c.id}" aria-pressed="${(cl.erledigt[c.id] || []).includes(p)}" ${p === ich.id ? "" : "disabled"} aria-label="${esc(c.text)}: ${esc(P(p)?.name)}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></td>`).join("")}</tr>`).join("")}
+    </tbody></table></div>
+    <form class="check-neu" id="check-neu"><input id="c-text" placeholder="Punkt hinzufügen, z. B. Adapter" autocomplete="off"><button class="knopf klein voll" type="submit">+</button></form></div>
+    <p class="hinweis">Abhaken kann jeder nur für sich. Was ein Land genau verlangt (Pass-Restlaufzeit, Visum, Führerschein), ist hier noch nicht geprüft. Das soll später der Assistent mit Quelle beantworten.</p>`;
+  $("#check").querySelectorAll(".haken:not([disabled])").forEach((b) => (b.onclick = () => {
+    const l = new Set(cl.erledigt[b.dataset.c] || []); l.has(ich.id) ? l.delete(ich.id) : l.add(ich.id); cl.erledigt[b.dataset.c] = [...l]; sichern(); checkZeichnen();
+  }));
+  $("#check-neu").onsubmit = (e) => { e.preventDefault(); const t = $("#c-text").value.trim(); if (!t) return; cl.punkte.push({ id: neueId("c"), text: t, hinweis: null, von: ich.id }); sichern(); checkZeichnen(); };
+}
+
+/* ---------- Dialoge ---------- */
+function oeffnen(html) {
+  const d = $("#detail"); d.innerHTML = html;
+  if (!d.open) d.showModal();
+  d.querySelector(".zu").onclick = () => d.close();
+  return d;
+}
+async function kopieren(text) {
+  try { await navigator.clipboard.writeText(text); toast("Kopiert"); }
+  catch { toast("Kopieren ging nicht, bitte den Link markieren."); }
+}
+function hotelDetail(r, i) {
+  const umkreis = sichtbar().filter((s) => s.region === r.id && s.lat != null).map((s) => ({ s, d: km(s, r.hotel) })).sort((a, b) => a.d - b.d);
+  const d = oeffnen(`<div class="d-kopf"><span class="pin-hotel">${svg("hotel", "")}</span><div><h2 class="titel" style="font-size:20px">${esc(r.hotel.name)}</h2>
+    <div class="hotel-zeit">${i + 1}. ${esc(r.name)} · ${spanne(r.hotel)} · ${naechte(r.hotel)} Nächte</div></div><button class="zu" aria-label="Schließen">&times;</button></div>
+    <div class="d-teil"><h3 class="abschnitt">Rund ums Hotel</h3>${umkreis.length ? `<div class="karte">${umkreis.map(({ s, d }) => zeile(s, kmText(d))).join("")}</div>` : `<p class="leer">Noch nichts in der Nähe eingetragen.</p>`}</div>
+    <div class="d-teil"><div class="reihe"><a class="knopf" href="https://www.google.com/maps/search/?api=1&query=${r.hotel.lat},${r.hotel.lng}" target="_blank" rel="noopener noreferrer">In Google Maps öffnen</a><button class="knopf" data-ziel="${r.id}">Ziel ändern</button></div></div>`);
+  binden(d);
+  d.querySelector("[data-ziel]").onclick = () => zielDialog(r.id);
+}
+
+function detail(id, edit = null) {
+  const s = eintrag(id); if (!s) return;
+  const st = statusText(s), r = REG[s.region], dist = vomHotel(s), z = auszaehlen(s), mein = s.von === ich.id, stimmen = s.stimmen || {};
+  const feld = (name, label, wert, cls = "") => {
+    if (edit === name) return `<div class="edit">${editor(name, s)}</div>`;
+    const h = herkunftText((s.herkunft || {})[name]);
+    return `<button class="feld" data-f="${name}" aria-label="${esc(label)} ändern"><span class="feld-wert ${cls} ${h.k === "auto" || h.k === "assistent" ? "auto" : ""}">${wert}</span>
+      <span class="herkunft"><span class="marke ${h.k}"></span>${esc(label)} · ${esc(h.t)}</span></button>`;
+  };
+  const tagWahl = (gew) => `<select id="tag-wahl">${tageVon(s.region).map((d) => `<option value="${iso(d)}" ${gew === iso(d) ? "selected" : ""}>${WT[d.getDay()]} ${kurz(d)}</option>`).join("")}<option value="" ${!gew ? "selected" : ""}>noch offen</option></select>`;
+  let aktionen = "";
+  if (s.stufe === "vorschlag") aktionen = `<div class="vorschlag-box"><h3>Ich glaube: ${esc(KAT[s.kategorie]?.name || "?")} bei ${esc(r?.name)}. Stimmt das?</h3>
+    <div class="reihe"><button class="knopf ja" data-x="bestaetigen">Stimmt</button><button class="knopf" data-x="korrigieren">Nein, ändern</button><button class="knopf" data-x="setzen">Ort auf der Karte tippen</button></div></div>`;
+  if (s.stufe === "privat" && mein) aktionen = `<h3 class="abschnitt">Zur Abstimmung geben</h3>
+    <div class="reihe"><button class="knopf voll" data-x="an-alle">An alle in „${esc(reise.titel)}“</button></div>
+    <div class="reihe">${mitgliedIds().filter((p) => p !== ich.id).map((p) => `<button class="knopf klein" data-x="an" data-p="${p}">${av(p)} Nur ${esc(P(p)?.name)} fragen</button>`).join("")}</div>`;
+  if (s.stufe === "idee") aktionen = `<h3 class="abschnitt">Abstimmung · ${z.ja} von ${z.g.length} dafür</h3>
+    <div class="stimmen-zeile">${z.g.map((p) => `<span class="stimme">${av(p, stimmen[p] === "nein" ? "nein" : stimmen[p] ? "" : "offen")} ${esc(P(p)?.name)}: ${stimmen[p] === "ja" ? "ja" : stimmen[p] === "nein" ? "nein" : "offen"}</span>`).join("")}</div>
+    ${z.g.includes(ich.id) ? `<div class="reihe"><button class="knopf ja" data-x="ja" aria-pressed="${stimmen[ich.id] === "ja"}">Bin dabei</button><button class="knopf nein" data-x="nein" aria-pressed="${stimmen[ich.id] === "nein"}">Lieber nicht</button></div>` : ""}
+    ${z.mehrheit ? `<div class="edit"><label for="tag-wahl">Mehrheit dafür. An welchem Tag?</label>${tagWahl(s.termin?.datum || null)}<input id="zeit-wahl" type="time" value="${esc(s.termin?.zeit || "")}" aria-label="Uhrzeit, freiwillig"><button class="knopf voll" data-x="fix">Fix einplanen</button></div>` : ""}
+    ${mein ? `<div class="reihe"><button class="knopf klein" data-x="zurueck">Abstimmung zurückziehen</button></div>` : ""}`;
+  if (s.stufe === "fix") aktionen = `<div class="edit"><label for="tag-wahl">Termin</label>${tagWahl(s.termin?.datum || null)}
+    <input id="zeit-wahl" type="time" value="${esc(s.termin?.zeit || "")}" aria-label="Uhrzeit, freiwillig"><button class="knopf" data-x="termin">Termin sichern</button></div>`;
+  const eventZeile = s.art === "event" ? `<div class="edit"><label for="ev-tag">Event am</label><div class="reihe" style="flex-wrap:nowrap"><input id="ev-tag" type="date" value="${esc(s.termin?.datum || "")}"><button class="knopf klein" data-x="eventtag">sichern</button></div></div>` : "";
+  const komm = (s.kommentare || []).map((k) => `<div class="kommentar">${av(k.von)}<div>${esc(k.text)}<small>${esc(P(k.von)?.name)} · ${new Date(k.zeit).toLocaleString("de-AT", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}</small></div></div>`).join("");
+
+  const d = oeffnen(`<div class="d-kopf"><span class="ikon ${s.stufe}">${svg(s.kategorie)}</span>
+      <div>${feld("name", "Name", esc(s.name || "Ohne Namen"), "gross")}</div><button class="zu" aria-label="Schließen">&times;</button></div>
+    <div class="d-teil"><div class="reihe"><span class="status ${st.k}">${esc(st.t)}</span>${s.art === "event" ? '<span class="event-tag">Event</span>' : ""}${dist != null ? `<span class="rechts">${kmText(dist)} vom Hotel</span>` : ""}</div>
+      ${feld("kategorie", "Kategorie", esc(KAT[s.kategorie]?.name || "Noch keine Kategorie"))}
+      ${feld("ort", "Ort", `${REIHE.indexOf(r) + 1}. ${esc(r?.name)}${s.lat == null ? " · noch ohne Punkt" : ""}`)}
+      ${feld("beschreibung", "Notiz", esc(s.beschreibung || "Noch keine Notiz"))}
+      ${eventZeile}
+      <span class="herkunft">${av(s.von)} eingebracht von ${esc(P(s.von)?.name)}${s.platzhalter ? " · Beispiel-Eintrag" : ""}</span></div>
+    ${aktionen ? `<div class="d-teil">${aktionen}</div>` : ""}
+    ${s.stufe !== "privat" && s.stufe !== "vorschlag" ? `<div class="d-teil"><h3 class="abschnitt">Kommentare</h3>${komm || `<p class="leer">Noch keine. Z. B. „nur am Wochenende offen“.</p>`}
+      <form class="reihe" id="komm-form" style="flex-wrap:nowrap"><input id="komm-text" class="such-feld" style="padding:9px 12px" placeholder="Kommentar" autocomplete="off"><button class="knopf klein voll" type="submit">Senden</button></form></div>` : ""}
+    <div class="d-teil"><div class="reihe">
+      ${s.lat != null ? `<a class="knopf klein" href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}" target="_blank" rel="noopener noreferrer">Google Maps</a><button class="knopf klein" data-x="karte">Auf der Karte</button>` : ""}
+      ${s.quelle_url ? `<a class="knopf klein" href="${esc(s.quelle_url)}" target="_blank" rel="noopener noreferrer">Original ansehen</a>` : ""}
+      ${s.stufe !== "privat" && s.stufe !== "vorschlag" ? `<button class="knopf klein" data-x="teilen">Link kopieren</button>` : ""}
+      ${mein && (s.stufe === "privat" || s.stufe === "vorschlag") ? `<button class="knopf klein nein" data-x="loeschen">Löschen</button>` : ""}
+    </div></div>`);
+  d.querySelectorAll(".feld").forEach((b) => (b.onclick = () => detail(id, b.dataset.f)));
+  d.querySelectorAll("[data-wert]").forEach((b) => (b.onclick = () => sichernFeld(id, edit, b.dataset.wert)));
+  d.querySelectorAll("[data-abbrechen]").forEach((b) => (b.onclick = () => detail(id)));
+  const form = d.querySelector("form.f");
+  if (form) { form.onsubmit = (e) => { e.preventDefault(); sichernFeld(id, edit, form.elements.wert.value.trim()); }; form.elements.wert.focus(); }
+  d.querySelectorAll("[data-x]").forEach((b) => (b.onclick = () => aktion(id, b.dataset.x, b.dataset.p, b)));
+  const kf = $("#komm-form");
+  if (kf) kf.onsubmit = (e) => { e.preventDefault(); const t = $("#komm-text").value.trim(); if (!t) return; (s.kommentare ||= []).push({ von: ich.id, text: t, zeit: new Date().toISOString() }); sichern(); detail(id); };
+}
+function editor(name, s) {
+  const ab = `<button class="knopf klein" type="button" data-abbrechen>abbrechen</button>`;
+  if (name === "kategorie") return `<div class="wahl">${DATEN.kategorien.map((k) => `<button data-wert="${k.id}" aria-pressed="${k.id === s.kategorie}">${svg(k.id)}${esc(k.name)}</button>`).join("")}</div><div class="reihe">${ab}</div>`;
+  if (name === "ort") return `<div class="wahl">${REIHE.map((r, i) => `<button data-wert="${r.id}" aria-pressed="${r.id === s.region}">${i + 1}. ${esc(r.name)}</button>`).join("")}</div>
+    <div class="reihe"><button class="knopf klein" type="button" data-x="setzen">Genauen Punkt auf der Karte tippen</button>${ab}</div>`;
+  const lang = name === "beschreibung";
+  return `<form class="f edit">${lang ? `<textarea name="wert" id="f-${name}">${esc(s[name])}</textarea>` : `<input name="wert" id="f-${name}" value="${esc(s[name])}" autocomplete="off" placeholder="Wie heißt es?">`}
+    <div class="reihe"><button class="knopf voll" type="submit">Sichern</button>${ab}</div></form>`;
+}
+function sichernFeld(id, feld, wert) {
+  if (!wert) return detail(id);
+  const s = eintrag(id);
+  if (feld === "ort") { const r = REG[wert]; aendern(id, "ort", { region: wert, lat: s.region === wert ? s.lat : r.lat, lng: s.region === wert ? s.lng : r.lng }); }
+  else aendern(id, feld, wert);
+  if (s.stufe === "vorschlag" && s.kategorie && s.lat != null) { s.stufe = "privat"; sichern(); }
+  toast("Geändert. Deine Änderung gewinnt gegen die Automatik.");
+  alles();
+  detail(id, feld === "name" && !s.kategorie ? "kategorie" : null);
+}
+function aktion(id, x, p, knopf) {
+  const s = eintrag(id);
+  if (x === "bestaetigen") {
+    for (const f of ["kategorie", "ort", "name"]) { const h = s.herkunft?.[f]; if (h?.quelle === "auto") h.bestaetigt = ich.id; }
+    if (s.lat == null) { toast("Noch kein Punkt: tipp ihn auf der Karte an."); return aktion(id, "setzen"); }
+    s.stufe = "privat"; sichern(); toast("Bestätigt");
+  }
+  if (x === "korrigieren") return detail(id, "kategorie");
+  if (x === "setzen") { $("#detail").close(); auswahl = s.region; leisteZeichnen(); zielen(); return setzen((pt) => { aendern(id, "ort", { ...pt, region: naechsteRegion(pt).id }); if (s.stufe === "vorschlag" && s.kategorie) s.stufe = "privat"; sichern(); alles(); detail(id); }, `Tipp, wo „${s.name || "es"}“ ist`); }
+  if (x === "an-alle") { s.stufe = "idee"; s.geteilt_mit = null; (s.stimmen ||= {})[ich.id] = "ja"; toast("An alle geschickt"); }
+  if (x === "an") { s.stufe = "idee"; s.geteilt_mit = [ich.id, p]; (s.stimmen ||= {})[ich.id] = "ja"; toast(`${P(p).name} gefragt: machen wir das?`); }
+  if (x === "zurueck") { s.stufe = "privat"; s.geteilt_mit = null; s.stimmen = {}; toast("Wieder nur bei dir"); }
+  if (x === "ja" || x === "nein") { (s.stimmen ||= {})[ich.id] = x; toast(x === "ja" ? "Du bist dabei" : "Abgelehnt"); }
+  if (x === "fix" || x === "termin") { const t = $("#tag-wahl").value, zeit = $("#zeit-wahl").value || null; s.stufe = "fix"; s.termin = t ? { datum: t, zeit } : null; toast("Im Plan eingetragen"); }
+  if (x === "eventtag") { const t = $("#ev-tag").value; s.termin = t ? { datum: t, zeit: s.termin?.zeit || null } : null; toast("Datum gesichert"); }
+  if (x === "teilen") return kopieren(location.href.split("#")[0] + "#" + id);
+  if (x === "loeschen") {
+    if (!knopf.dataset.sicher) { knopf.dataset.sicher = "1"; knopf.textContent = "Wirklich löschen?"; return; }
+    welt.eintraege = welt.eintraege.filter((e) => e.id !== id); sichern(); $("#detail").close(); alles(); toast("Gelöscht"); return;
+  }
+  if (x === "karte") { $("#detail").close(); zeigen("karte"); auswahl = s.region; leisteZeichnen(); planZeichnen(); karteZeichnen(); karte?.flyTo([s.lat, s.lng], 16, { duration: 0.8 }); return; }
+  sichern(); alles(); detail(id);
+}
+
+/* ---------- Beitrag einwerfen: Link + eine Zeile, Automatik schlägt vor, Mensch bestätigt ---------- */
+const STICHWORTE = {
+  essen: /(essen|food|restaurant|café|cafe|kaffee|coffee|street ?food|markt|market|nudel|noodle|pad thai|curry|frühstück|breakfast|brunch|dessert|eis\b|bakery|bäckerei|mango|som tam|khao|isst|lecker|delicious)/i,
+  nightlife: /(bar\b|bars\b|club|rooftop|cocktail|party|nightlife|bier|beer|pub|disco|nachtleben|live music|livemusik)/i,
+  tempel: /(tempel|temple|wat\b|wat |pagode|pagoda|schrein|shrine|buddha|kloster|monastery)/i,
+  praktisch: /(miet|rent|roller|scooter|motorrad|motorbike|7-?eleven|apotheke|pharmacy|sim|wechsel|exchange|wäsche|laundry|taxi|grab|fähre|ferry|bus)/i,
+  sehenswert: /(aussicht|view|viewpoint|strand|beach|wasserfall|waterfall|insel|island|park|museum|altstadt|old town|sonnenuntergang|sunset|bucht|bay|höhle|cave|markt)/i,
+};
+function kategorieRaten(text) { for (const k of ["tempel", "nightlife", "essen", "praktisch", "sehenswert"]) if (STICHWORTE[k].test(text)) return k; return null; }
+async function tiktokText(url) {
+  if (!/tiktok\.com/.test(url)) return null;
+  try {
+    const res = await fetch("https://www.tiktok.com/oembed?url=" + encodeURIComponent(url));
+    if (!res.ok) return null;
+    const j = await res.json(); return j.title || null;
+  } catch { return null; }
+}
+async function ortSuchen(q, nahe, eng = false) {
+  const u = new URL("https://nominatim.openstreetmap.org/search");
+  u.search = new URLSearchParams({ format: "jsonv2", limit: "6", "accept-language": "de", q });
+  if (nahe) { u.searchParams.set("viewbox", `${nahe.lng - 0.5},${nahe.lat + 0.5},${nahe.lng + 0.5},${nahe.lat - 0.5}`); if (eng) u.searchParams.set("bounded", "1"); }
+  const res = await fetch(u); if (!res.ok) throw new Error("HTTP " + res.status);
+  return (await res.json()).map((x) => ({ name: x.name || x.display_name.split(",")[0], voll: x.display_name, lat: +(+x.lat).toFixed(6), lng: +(+x.lon).toFixed(6) }));
+}
+function einwerfen() {
+  if (!reise) return reiseDialog();
+  if (!REIHE.length) { toast("Leg zuerst ein Ziel an, dann gehören Beiträge dazu."); return zielDialog(null); }
+  const start = auswahl && REG[auswahl] ? auswahl : (aktuelleRegion() || REIHE[0]).id;
+  const e = { link: "", zeile: "", region: start, istEvent: false, datum: "", phase: 1, vorschlag: null, kandidaten: [], gewaehlt: null, kat: null, katVonHand: false, name: "", caption: null, fehler: "" };
+  const zeichne = () => {
+    let inhalt = "";
+    if (e.phase === 1) inhalt = `<form class="d-teil edit" id="ein-form">
+        <label for="e-link">Link (TikTok, Instagram, Google Maps …)</label><input id="e-link" value="${esc(e.link)}" placeholder="https://…" inputmode="url" autocomplete="off">
+        <label for="e-zeile">Was und wo? Eine Zeile reicht</label><input id="e-zeile" value="${esc(e.zeile)}" placeholder="z. B. Strandbar mit Schaukel, Koh Samui" autocomplete="off">
+        <label for="e-ziel">Gehört zu</label><select id="e-ziel">${REIHE.map((r, i) => `<option value="${r.id}" ${r.id === e.region ? "selected" : ""}>${i + 1}. ${esc(r.name)}</option>`).join("")}</select>
+        <label class="reihe" style="gap:8px"><input type="checkbox" id="e-event" ${e.istEvent ? "checked" : ""} style="width:auto"> Das ist ein Event mit Datum (Festival, Markt, Party)</label>
+        <input id="e-datum" type="date" value="${esc(e.datum)}" ${e.istEvent ? "" : "hidden"}>
+        ${e.fehler ? `<p class="hinweis" style="border-color:var(--nein);color:var(--nein)">${esc(e.fehler)}</p>` : ""}
+        <div class="reihe"><button class="knopf voll" type="submit">Weiter</button></div>
+        <p class="hinweis">Instagram gibt den Inhalt eines Beitrags nicht heraus, TikTok nur die Bildunterschrift. Deshalb zählt deine Zeile: Sie macht aus dem Link einen Ort.</p></form>`;
+    if (e.phase === 2) inhalt = `<div class="d-teil"><p class="leer">Schaue nach …</p></div>`;
+    if (e.phase === 3) {
+      const r = REG[e.region];
+      inhalt = `<div class="d-teil edit">
+        <div class="vorschlag-box"><h3>Ich glaube, das ist:</h3>
+          <label for="v-name">Name</label><input id="v-name" value="${esc(e.name)}" autocomplete="off">
+          <span class="herkunft"><span class="marke beitrag"></span>aus deiner Zeile${e.caption ? " und der TikTok-Bildunterschrift" : ""}</span>
+          <label>Kategorie</label><div class="wahl">${DATEN.kategorien.map((k) => `<button type="button" data-kat="${k.id}" aria-pressed="${k.id === e.kat}">${svg(k.id)}${esc(k.name)}</button>`).join("")}</div>
+          <span class="herkunft"><span class="marke ${e.katVonHand ? "hand" : "auto"}"></span>${e.kat ? (e.katVonHand ? "von dir gewählt" : "geraten aus dem Text, bitte prüfen") : "keine Idee, bitte wählen"}</span>
+          <label>Wo genau? (Suche rund um ${esc(r.name)})</label>
+          ${e.kandidaten.length ? `<div class="karte">${e.kandidaten.map((k, i) => `<button class="eintrag" type="button" data-k="${i}" ${e.gewaehlt === i ? 'style="background:color-mix(in srgb, var(--ja) 14%, transparent)"' : ""}><span class="ikon ${e.gewaehlt === i ? "fix" : "vorschlag"}">${svg("sehenswert")}</span><span class="eintrag-name">${esc(k.name)}<span class="eintrag-sub">${esc(k.voll)} · ${kmText(km(k, r.hotel))} vom Hotel</span></span><span>${e.gewaehlt === i ? "✓" : ""}</span></button>`).join("")}</div>` : `<p class="leer">Nichts Passendes gefunden. Du kannst den Punkt gleich auf der Karte antippen.</p>`}
+        </div>
+        ${e.caption ? `<p class="hinweis">TikTok sagt: „${esc(e.caption.slice(0, 160))}“</p>` : ""}
+        <div class="reihe"><button class="knopf voll" id="v-ok">${e.gewaehlt != null ? "So eintragen" : "Eintragen, Punkt auf der Karte tippen"}</button><button class="knopf" id="v-spaeter">Später klären</button><button class="knopf klein" id="v-zurueck">zurück</button></div>
+        <p class="hinweis">Landet zuerst nur bei dir. Teilen oder abstimmen kannst du danach.</p></div>`;
+    }
+    const d = oeffnen(`<div class="d-kopf"><span class="ikon privat">${svg("tipp")}</span><div><h2 class="titel" style="font-size:20px">Beitrag einwerfen</h2></div><button class="zu" aria-label="Schließen">&times;</button></div>${inhalt}`);
+    if (e.phase === 1) {
+      $("#e-event").onchange = (ev) => { $("#e-datum").hidden = !ev.target.checked; };
+      $("#ein-form").onsubmit = async (ev) => {
+        ev.preventDefault();
+        e.link = $("#e-link").value.trim(); e.zeile = $("#e-zeile").value.trim(); e.region = $("#e-ziel").value; e.istEvent = $("#e-event").checked; e.datum = $("#e-datum").value;
+        if (!e.zeile && !e.link) { e.fehler = "Ein Link oder eine Zeile reicht, am besten beides."; return zeichne(); }
+        if (e.link && !/^https?:\/\//.test(e.link)) { e.fehler = "Der Link sollte mit https:// beginnen."; return zeichne(); }
+        e.fehler = ""; e.phase = 2; zeichne();
+        e.caption = await tiktokText(e.link);
+        const text = [e.zeile, e.caption].filter(Boolean).join(" · ");
+        e.kat = kategorieRaten(text); e.katVonHand = false;
+        e.name = (e.zeile.split(/[,–\-|]/)[0] || e.caption?.split(/[#\n.!]/)[0] || "Neuer Fund").trim().slice(0, 60);
+        const r = REG[e.region];
+        try {
+          const qs = [e.zeile, e.name + " " + r.name, e.name].filter(Boolean);
+          e.kandidaten = [];
+          for (const q of qs) { e.kandidaten = await ortSuchen(q, r.hotel, true); if (e.kandidaten.length) break; }
+        } catch { e.kandidaten = []; }
+        e.gewaehlt = e.kandidaten.length === 1 ? 0 : null;
+        e.phase = 3; zeichne();
+      };
+    }
+    if (e.phase === 3) {
+      d.querySelectorAll("[data-kat]").forEach((b) => (b.onclick = () => { e.name = $("#v-name").value; e.kat = b.dataset.kat; e.katVonHand = true; zeichne(); }));
+      d.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { e.name = $("#v-name").value; e.gewaehlt = +b.dataset.k; zeichne(); }));
+      $("#v-zurueck").onclick = () => { e.name = $("#v-name").value; e.phase = 1; zeichne(); };
+      const anlegen = (stufe) => {
+        const k = e.gewaehlt != null ? e.kandidaten[e.gewaehlt] : null;
+        const hb = { quelle: "beitrag", von: ich.id };
+        return {
+          region: e.region, art: e.istEvent ? "event" : "ort", name: $("#v-name").value.trim() || e.name, beschreibung: e.zeile, kategorie: e.kat,
+          quelle_url: /^https:\/\//.test(e.link) ? e.link : null, stufe, lat: k?.lat ?? null, lng: k?.lng ?? null,
+          termin: e.istEvent && e.datum ? { datum: e.datum, zeit: null } : null,
+          herkunft: { name: hb, beschreibung: hb, kategorie: e.katVonHand ? { quelle: "hand", von: ich.id } : { quelle: "auto", bestaetigt: e.kat ? ich.id : undefined }, ort: k ? { quelle: "auto", bestaetigt: ich.id } : { quelle: "auto" } },
+        };
+      };
+      $("#v-ok").onclick = () => {
+        const f = anlegen(e.kat && e.gewaehlt != null ? "privat" : "vorschlag");
+        const s = neuerEintrag(f);
+        if (f.lat == null) { $("#detail").close(); aktion(s.id, "setzen"); }
+        else toast("Eingetragen, vorerst nur bei dir");
+      };
+      $("#v-spaeter").onclick = () => {
+        const f = anlegen("vorschlag"); f.herkunft.ort = { quelle: "auto" }; f.lat = null; f.lng = null;
+        neuerEintrag(f); $("#detail").close(); toast("Liegt in „Meins“ unter „Bitte bestätigen“");
+      };
+    }
+  };
+  zeichne();
+}
+
+/* ---------- Suche ---------- */
+function suche() {
+  const d = oeffnen(`<div class="d-kopf"><span class="ikon fix"><svg class="glyph" viewBox="0 0 24 24"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Z M15.5 15.5 20 20"/></svg></span><div><h2 class="titel" style="font-size:20px">Suchen</h2></div><button class="zu" aria-label="Schließen">&times;</button></div>
+    <div class="d-teil"><input class="such-feld" id="such-q" placeholder="z. B. Rooftop, Tempel, Markt" autocomplete="off"><div id="such-erg"></div></div>`);
+  const q = $("#such-q");
+  const run = () => {
+    const t = q.value.trim().toLowerCase();
+    if (!t) { $("#such-erg").innerHTML = `<p class="leer">Sucht in Namen, Notizen, Kommentaren, Kategorien, Zielen und Tipps.</p>`; return; }
+    const treffer = sichtbar().filter((s) => [s.name, s.beschreibung, KAT[s.kategorie]?.name, REG[s.region]?.name, ...(s.kommentare || []).map((k) => k.text)].join(" ").toLowerCase().includes(t));
+    const tipps = welt.pinnwand.filter((x) => x.reise === reise.id && (x.titel + " " + x.text).toLowerCase().includes(t));
+    $("#such-erg").innerHTML = (treffer.length ? `<div class="karte">${treffer.map((s) => zeile(s)).join("")}</div>` : "")
+      + tipps.map((x) => `<article class="karte notiz"><b>${esc(x.titel)}</b><span>${esc(x.text)}</span></article>`).join("")
+      + (!treffer.length && !tipps.length ? `<p class="leer">Nichts gefunden.</p>` : "");
+    binden($("#such-erg"));
+  };
+  q.oninput = run; run(); q.focus();
+}
+
+/* ---------- Reisen ---------- */
+function reiseDialog() {
+  const d = oeffnen(`<div class="d-kopf"><span class="pin-hotel">${svg("hotel", "")}</span><div><h2 class="titel" style="font-size:20px">Meine Reisen</h2></div><button class="zu" aria-label="Schließen">&times;</button></div>
+    <div class="d-teil">${meineReisen().length ? `<div class="karte">${meineReisen().map((r) => {
+      const z = welt.ziele.filter((x) => x.reise === r.id).sort((a, b) => a.hotel.von.localeCompare(b.hotel.von));
+      return `<button class="eintrag" data-reise="${r.id}"><span class="ikon ${r === reise ? "fix" : "vorschlag"}">${svg("hotel")}</span><span class="eintrag-name">${esc(r.titel)}<span class="eintrag-sub">${z.length ? `${z.length} Ziele · ${kurz(tagAus(z[0].hotel.von))}–${kurz(tagAus(z[z.length - 1].hotel.bis))}` : "noch keine Ziele"} · ${r.mitglieder.length} Personen</span></span><span>${r === reise ? "✓" : ""}</span></button>`;
+    }).join("")}</div>` : `<p class="leer">Noch keine Reise.</p>`}</div>
+    <form class="d-teil edit" id="reise-neu"><label for="r-titel">Neue Reise</label><div class="reihe" style="flex-wrap:nowrap"><input id="r-titel" placeholder="z. B. Thailand 2026" autocomplete="off"><button class="knopf voll" type="submit">Anlegen</button></div>
+      <span class="hinweis">Du planst sie, die anderen lädst du danach unter Gruppe → Leute ein.</span></form>`);
+  d.querySelectorAll("[data-reise]").forEach((b) => (b.onclick = () => { reiseWechseln(welt.reisen.find((r) => r.id === b.dataset.reise)); d.close(); }));
+  $("#reise-neu").onsubmit = (e) => {
+    e.preventDefault(); const titel = $("#r-titel").value.trim(); if (!titel) return;
+    const r = { id: neueId("reise"), titel, mitglieder: [{ person: ich.id, rolle: "planer" }] };
+    welt.reisen.push(r); welt.checkliste[r.id] = { punkte: DATEN.checkliste.punkte.map((c) => ({ ...c })), erledigt: {} }; sichern();
+    reiseWechseln(r); d.close(); toast("Reise angelegt. Jetzt das erste Ziel."); zielDialog(null);
+  };
+}
+function reiseWechseln(r) { reise = r; speicher.schreiben("reise:" + ich.id, r.id); auswahl = null; neuLaden(); auswahl = aktuelleRegion()?.id || null; alles(); zielen(false); }
+
+/* ---------- Ziele anlegen und ändern ---------- */
+function zielDialog(id) {
+  if (!reise) return reiseDialog();
+  const alt = id ? REG[id] : null;
+  const e = alt ? JSON.parse(JSON.stringify(alt)) : (() => {
+    const letzte = REIHE[REIHE.length - 1], von = letzte ? letzte.hotel.bis : iso(heute);
+    return { id: neueId("r"), reise: reise.id, name: "", lat: null, lng: null, hotel: { name: "", lat: null, lng: null, von, bis: iso(plusTag(tagAus(von), 3)) } };
+  })();
+  const treffer = { ort: [], hotel: [] };
+  let fehler = "";
+  const zeichne = () => {
+    const ueberl = REIHE.filter((r) => r.id !== e.id && e.hotel.von < r.hotel.bis && r.hotel.von < e.hotel.bis);
+    const tl = (art) => treffer[art].map((x, i) => `<button class="eintrag" type="button" data-t="${art}" data-i="${i}"><span class="ikon fix">${svg(art === "ort" ? "sehenswert" : "hotel")}</span><span class="eintrag-name">${esc(x.name)}<span class="eintrag-sub">${esc(x.voll)}</span></span><span></span></button>`).join("");
+    const d = oeffnen(`<div class="d-kopf"><span class="pin-hotel">${svg("hotel", "")}</span><div><h2 class="titel" style="font-size:20px">${alt ? "Ziel ändern" : "Neues Ziel"}</h2></div><button class="zu" aria-label="Schließen">&times;</button></div>
+      <form class="d-teil edit" id="ziel-form">
+        <label for="z-ort">Wohin? Stadt, Insel oder Gegend</label>
+        <div class="reihe" style="flex-wrap:nowrap"><input id="z-ort" value="${esc(e.name)}" placeholder="z. B. Bangkok" autocomplete="off"><button class="knopf" type="button" data-such="ort">Suchen</button></div>
+        ${treffer.ort.length ? `<div class="karte">${tl("ort")}</div>` : ""}
+        ${e.lat != null ? `<span class="herkunft"><span class="marke hand"></span>Liegt auf der Karte</span>` : `<span class="herkunft"><span class="marke auto"></span>Noch nicht auf der Karte: suchen und einen Treffer antippen.</span>`}
+        <label for="z-hotel">Hotel</label>
+        <div class="reihe" style="flex-wrap:nowrap"><input id="z-hotel" value="${esc(e.hotel.name)}" placeholder="Name des Hotels" autocomplete="off"><button class="knopf" type="button" data-such="hotel">Finden</button></div>
+        ${treffer.hotel.length ? `<div class="karte">${tl("hotel")}</div>` : ""}
+        ${e.hotel.lat != null && e.lat != null ? `<span class="herkunft"><span class="marke hand"></span>Hotel auf der Karte, ${kmText(km(e, e.hotel))} von der Ortsmitte</span>` : `<span class="herkunft"><span class="marke auto"></span>Ohne Treffer liegt das Hotel vorerst in der Ortsmitte.</span>`}
+        <div class="reihe" style="flex-wrap:nowrap"><div style="flex:1;min-width:0"><label for="z-von">Ankunft</label><input id="z-von" type="date" value="${e.hotel.von}"></div><div style="flex:1;min-width:0"><label for="z-bis">Abreise</label><input id="z-bis" type="date" value="${e.hotel.bis}"></div></div>
+        ${ueberl.length ? `<p class="hinweis">Überschneidet sich mit ${ueberl.map((r) => esc(r.name)).join(", ")}. Ist das so gewollt?</p>` : ""}
+        ${fehler ? `<p class="hinweis" style="border-color:var(--nein);color:var(--nein)">${esc(fehler)}</p>` : ""}
+        <div class="reihe"><button class="knopf voll" type="submit">Sichern</button>${alt ? `<button class="knopf nein" type="button" data-weg>Ziel löschen</button>` : ""}</div>
+      </form>`);
+    const lesen = () => { e.name = $("#z-ort").value.trim(); e.hotel.name = $("#z-hotel").value.trim(); e.hotel.von = $("#z-von").value; e.hotel.bis = $("#z-bis").value; };
+    d.querySelectorAll("[data-such]").forEach((b) => (b.onclick = async () => {
+      lesen();
+      const art = b.dataset.such, q = art === "ort" ? e.name : [e.hotel.name, e.name].filter(Boolean).join(", ");
+      if (!q) { fehler = art === "ort" ? "Erst einen Ort eintippen." : "Erst den Hotelnamen eintippen."; return zeichne(); }
+      b.disabled = true; b.textContent = "…";
+      try { treffer[art] = await ortSuchen(q, art === "hotel" && e.lat != null ? e : null); fehler = treffer[art].length ? "" : "Nichts gefunden. Anders schreiben, oder ohne Treffer sichern."; }
+      catch { fehler = "Die Suche geht gerade nicht, wahrscheinlich kein Netz."; }
+      zeichne();
+    }));
+    d.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => {
+      lesen(); const x = treffer[b.dataset.t][+b.dataset.i];
+      if (b.dataset.t === "ort") { e.lat = x.lat; e.lng = x.lng; e.name = x.name; }
+      else { e.hotel.lat = x.lat; e.hotel.lng = x.lng; if (!e.hotel.name) e.hotel.name = x.name; }
+      treffer[b.dataset.t] = []; fehler = ""; zeichne();
+    }));
+    d.querySelector("[data-weg]")?.addEventListener("click", (ev) => {
+      const n = welt.eintraege.filter((s) => s.region === e.id).length;
+      if (n) { fehler = `Hier hängen noch ${n} Einträge. Erst die verschieben, dann lässt sich das Ziel löschen.`; return zeichne(); }
+      if (!ev.currentTarget.dataset.sicher) { ev.currentTarget.dataset.sicher = "1"; ev.currentTarget.textContent = "Wirklich löschen?"; return; }
+      welt.ziele = welt.ziele.filter((z) => z.id !== e.id); sichern(); d.close(); toast("Ziel gelöscht"); neuLaden(); alles(); zielen();
+    });
+    $("#ziel-form").onsubmit = (ev) => {
+      ev.preventDefault(); lesen();
+      if (!e.name) { fehler = "Wie heißt das Ziel?"; return zeichne(); }
+      if (e.lat == null) { fehler = "Bitte den Ort suchen und einen Treffer antippen, damit er auf der Karte liegt."; return zeichne(); }
+      if (!e.hotel.von || !e.hotel.bis || e.hotel.bis <= e.hotel.von) { fehler = "Die Abreise muss nach der Ankunft liegen."; return zeichne(); }
+      if (e.hotel.lat == null) { e.hotel.lat = e.lat; e.hotel.lng = e.lng; }
+      if (!e.hotel.name) e.hotel.name = "Hotel noch offen";
+      delete e.platzhalter; e.geaendert_von = ich.id;
+      welt.ziele = [...welt.ziele.filter((z) => z.id !== e.id), e]; sichern();
+      d.close(); toast(alt ? "Ziel geändert" : "Ziel angelegt"); auswahl = e.id; neuLaden(); alles(); zielen();
+    };
+  };
+  zeichne();
+}
+
+/* ---------- Willkommen und Personenwahl ---------- */
+const VORLIEBEN = {
+  mag: [...DATEN.kategorien.map((k) => ({ id: k.id, t: k.name, g: k.id })), { id: "strand", t: "Strand" }, { id: "maerkte", t: "Märkte" }, { id: "ruhe", t: "Ruhige Ecken" }, { id: "roller", t: "Roller fahren" }],
+  nicht: [{ id: "touri", t: "Touristenfallen" }, { id: "wege", t: "Lange Wege" }, { id: "laut", t: "Laut und voll" }, { id: "scharf", t: "Sehr scharfes Essen" }, { id: "frueh", t: "Frühes Aufstehen" }],
+};
+function personWaehlen() {
+  const w = $("#willkommen"); w.hidden = false;
+  w.innerHTML = `<div class="innen"><h1>Unser Urlaubsplaner</h1>
+    ${MODUS === "vorschau" ? `<p>Vorschau. In echt hat jeder einen eigenen Link und landet direkt bei sich. Hier: wer bist du?</p>
+    <div class="chips">${welt.personen.map((p) => `<button class="chip" data-p="${p.id}">${av(p.id)} ${esc(p.name)}</button>`).join("")}</div>`
+    : `<p>Öffne bitte deinen persönlichen Link aus dem Familienchat. Er kennt dich, ein Passwort gibt es nicht.</p>`}</div>`;
+  w.querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => { ich = P(b.dataset.p); speicher.schreiben("ich", ich.id); reise = null; w.hidden = true; nachIch(); }));
+}
+function willkommen() {
+  const w = $("#willkommen"); w.hidden = false;
+  const v = speicher.lesen("vorlieben:" + ich.id, { mag: [], nicht: [] });
+  const chips = (art) => VORLIEBEN[art].map((x) => `<button class="chip" data-art="${art}" data-id="${x.id}" aria-pressed="${(v[art] || []).includes(x.id)}">${x.g ? svg(x.g) : ""}${esc(x.t)}</button>`).join("");
+  w.innerHTML = `<div class="innen"><h1>Hallo ${esc(ich.name)}</h1>
+    <p>Zwei kurze Fragen. Damit sortiert der Planer für dich, und später weiß der Assistent, was dir gefällt.</p>
+    <h3>Worauf hast du Lust?</h3><div class="chips">${chips("mag")}</div>
+    <h3>Was eher nicht?</h3><div class="chips">${chips("nicht")}</div>
+    <div><button class="knopf voll" id="los">Fertig</button></div></div>`;
+  w.querySelectorAll(".chip").forEach((b) => (b.onclick = () => {
+    const an = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", an);
+    const l = new Set(v[b.dataset.art] || []); an ? l.add(b.dataset.id) : l.delete(b.dataset.id); v[b.dataset.art] = [...l];
+  }));
+  $("#los").onclick = () => { speicher.schreiben("vorlieben:" + ich.id, v); w.hidden = true; start(); };
+}
+
+/* ---------- Reiter ---------- */
+function zeigen(n) {
+  document.querySelectorAll(".reiter button").forEach((x) => x.setAttribute("aria-selected", x.dataset.ansicht === n));
+  for (const a of ["karte", "plan", "ich", "familie", "check"]) $("#ansicht-" + a).hidden = a !== n;
+  if (n === "karte" && karte) setTimeout(() => karte.invalidateSize(), 0);
+}
+document.querySelector(".reiter").onclick = (e) => { const b = e.target.closest("[data-ansicht]"); if (b) zeigen(b.dataset.ansicht); };
+
+function alles() { if (!ich) return; neuLaden(); if (auswahl && !REG[auswahl]) auswahl = null; leisteZeichnen(); karteZeichnen(); planZeichnen(); ichZeichnen(); familieZeichnen(); checkZeichnen(); }
+
+/* ---------- Start ---------- */
+let gestartet = false;
+function start() {
+  neuLaden();
+  auswahl = aktuelleRegion()?.id || null;
+  if (!gestartet) { gestartet = true; ebenenZeichnen(); karteStart(); }
+  alles(); zielen(false);
+  const tiefe = decodeURIComponent(location.hash.slice(1)).split("~").find((t) => t.startsWith("s-"));
+  if (tiefe && eintrag(tiefe) && sichtbarFuerMich(eintrag(tiefe))) detail(tiefe);
+}
+function nachIch() { if (!speicher.lesen("vorlieben:" + ich.id, null)) willkommen(); else start(); }
+function ichFinden() {
+  const h = decodeURIComponent(location.hash.slice(1)).split("~")[0];
+  const p = welt.personen.find((x) => x.token && x.token === h);
+  if (p) { speicher.schreiben("ich", p.id); return p; }
+  return P(speicher.lesen("ich", null)) || null;
+}
+ich = ichFinden();
+if (!ich) personWaehlen(); else nachIch();
+
+const offlineZeigen = () => ($("#offline").hidden = navigator.onLine);
+addEventListener("online", offlineZeigen); addEventListener("offline", offlineZeigen); offlineZeigen();
+const themaNeu = () => karteZeichnen();
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", themaNeu);
+new MutationObserver(themaNeu).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+/* Offline: Service Worker nur auf echtem Hosting, nicht per Doppelklick oder in Vorschauen. */
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && (MODUS === "familie" || location.hostname.endsWith(".ts.net"))) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

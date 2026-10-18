@@ -1,0 +1,12 @@
+{
+  "name": "Familienurlaub Planer",
+  "short_name": "Urlaub",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef1ef",
+  "theme_color": "#eef1ef",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
