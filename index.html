@@ -94,9 +94,20 @@ main { position: relative; min-height: 0; }
 .leaflet-container { font: inherit; }
 .leaflet-control-attribution { font-size: 10px; background: color-mix(in srgb, var(--flaeche) 85%, transparent) !important; color: var(--tinte-2); }
 .leaflet-control-attribution a { color: var(--tinte-2); }
+.oben {
+  position: absolute; z-index: 500; top: 10px;
+  left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 8px; pointer-events: none;
+}
+.oben > * { pointer-events: auto; }
+.suchleiste {
+  display: flex; align-items: center; gap: 10px; width: 100%; max-width: 520px; height: 46px; padding: 0 16px;
+  border: 0; border-radius: 12px; background: var(--flaeche); box-shadow: var(--schatten);
+  color: var(--tinte-2); font: 500 16px/1 var(--f-text); text-align: left; cursor: text;
+}
+.suchleiste svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .ebenen {
-  position: absolute; z-index: 500; left: max(12px, env(safe-area-inset-left, 0px)); top: 12px;
-  display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 24px);
+  display: flex; flex-wrap: wrap; gap: 6px; justify-self: start;
 }
 .ebene {
   display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; padding: 7px 12px;
@@ -316,12 +327,14 @@ dialog.detail[open] { animation: rein .2s ease-out; }
   <main>
     <section class="ansicht" id="ansicht-karte" aria-label="Karte">
       <div id="karte"></div>
-      <div class="ebenen" id="ebenen" role="group" aria-label="Was die Karte zeigt"></div>
+      <div class="oben">
+        <button class="suchleiste" id="suche-knopf"><svg viewBox="0 0 24 24"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Z M15.5 15.5 20 20"/></svg><span>Suchen</span></button>
+        <div class="ebenen" id="ebenen" role="group" aria-label="Was die Karte zeigt"></div>
+      </div>
       <div class="karte-knoepfe">
-        <button class="rund" id="suche-knopf" aria-label="Suchen"><svg viewBox="0 0 24 24"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Z M15.5 15.5 20 20"/></svg></button>
         <button class="rund" id="hier-knopf" aria-label="Zum aktuellen Ziel"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/></svg></button>
       </div>
-      <button class="plus" id="plus">+ Eintrag</button>
+      <button class="plus" id="plus">+ Hinzufügen</button>
       <div class="setzen-hinweis" id="setzen" hidden><span id="setzen-text">Tipp auf die Karte, wo es ist</span> <button id="setzen-ab">abbrechen</button></div>
     </section>
     <section class="ansicht rollen" id="ansicht-plan" aria-label="Plan" hidden><div class="innen" id="plan"></div></section>
@@ -343,10 +356,12 @@ dialog.detail[open] { animation: rein .2s ease-out; }
 <div class="offline" id="offline" hidden>Offline · du siehst den letzten Stand</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
-const DATEN = {"_hinweis":"Einzige Datenquelle. index.html wird daraus gebaut (tools/bauen.py), nie von Hand bearbeiten. ALLES mit platzhalter=true ist erfunden: Die Platzhalter-Ziele liegen absichtlich in Österreich, damit sie niemand für die echte Reise hält.","reise":{"titel":"Familienurlaub","platzhalter":true},"kategorien":[{"id":"essen","name":"Essen"},{"id":"nightlife","name":"Nightlife"},{"id":"tempel","name":"Tempel"},{"id":"sehenswert","name":"Sehenswürdigkeiten"},{"id":"praktisch","name":"Praktisch"}],"personen":[{"id":"pa","name":"Person A","token":"DSWr1lYV61eQQrqO","platzhalter":true},{"id":"pb","name":"Person B","token":"xbz3bRfU1byuNDkB","platzhalter":true},{"id":"pc","name":"Person C","token":"I7jgZPz2w1sNm50o","platzhalter":true},{"id":"pd","name":"Person D","token":"PxxGuJzyXxRs76gb","platzhalter":true}],"regionen":[{"id":"r1","name":"Ziel 1","lat":48.2082,"lng":16.3738,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.2005,"lng":16.369,"von":"2026-10-12","bis":"2026-10-16"},"platzhalter":true},{"id":"r2","name":"Ziel 2","lat":48.3069,"lng":14.2858,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.303,"lng":14.29,"von":"2026-10-16","bis":"2026-10-20"},"platzhalter":true},{"id":"r3","name":"Ziel 3","lat":47.8095,"lng":13.055,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.805,"lng":13.042,"von":"2026-10-20","bis":"2026-10-25"},"platzhalter":true},{"id":"r4","name":"Ziel 4","lat":47.2692,"lng":11.4041,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.265,"lng":11.395,"von":"2026-10-25","bis":"2026-10-29"},"platzhalter":true},{"id":"r5","name":"Ziel 5","lat":47.0707,"lng":15.4395,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.067,"lng":15.43,"von":"2026-10-29","bis":"2026-11-02"},"platzhalter":true}],"spots":[{"id":"s-b01","region":"r1","kategorie":"essen","name":"Beispiel: Nudelstand","beschreibung":"Platzhalter. Ein Fixpunkt: von der Familie abgestimmt, mit Termin.","stufe":"fix","termin":{"datum":"2026-10-13","zeit":"19:00"},"quelle_url":null,"von":"pa","lat":48.21,"lng":16.378,"stimmen":{"pa":"ja","pb":"ja","pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b02","region":"r1","kategorie":"tempel","name":"Beispiel: Tempel am Hang","beschreibung":"Platzhalter. Eine Idee zur Abstimmung. Kategorie und Ort hat die Automatik vorgeschlagen, deshalb gestrichelt.","stufe":"idee","termin":null,"quelle_url":null,"von":"pb","lat":48.215,"lng":16.36,"stimmen":{"pb":"ja","pc":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pb"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b03","region":"r1","kategorie":"praktisch","name":"Beispiel: Rollerverleih","beschreibung":"Platzhalter. Person A fragt nur Person C: machen wir das zu zweit?","stufe":"idee","termin":null,"quelle_url":null,"von":"pa","lat":48.196,"lng":16.382,"stimmen":{"pa":"ja"},"herkunft":{"name":{"quelle":"hand","von":"pa"},"beschreibung":{"quelle":"hand","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":["pa","pc"]},{"id":"s-b04","region":"r2","kategorie":"nightlife","name":"Beispiel: Bar am Wasser","beschreibung":"Platzhalter. Nur für Person A: selbst auf Instagram gesehen, nicht abgestimmt.","stufe":"privat","termin":null,"quelle_url":null,"von":"pa","lat":48.31,"lng":14.295,"stimmen":{},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b05","region":"r3","kategorie":"sehenswert","name":"Beispiel: Aussichtspunkt","beschreibung":"Platzhalter.","stufe":"fix","termin":{"datum":"2026-10-22","zeit":null},"quelle_url":null,"von":"pd","lat":47.795,"lng":13.047,"stimmen":{"pa":"ja","pb":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b06","region":"r3","kategorie":"essen","name":"Beispiel: Markt am Abend","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pc","lat":47.8,"lng":13.04,"stimmen":{"pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pc"},"beschreibung":{"quelle":"beitrag","von":"pc"},"kategorie":{"quelle":"hand","von":"pc"},"ort":{"quelle":"hand","von":"pc"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b07","region":"r4","kategorie":"sehenswert","name":"Beispiel: Wasserfall","beschreibung":"Platzhalter. Ein Beitrag, bei dem die Automatik nur rät: wartet auf Bestätigung.","stufe":"vorschlag","termin":null,"quelle_url":null,"von":"pb","lat":47.28,"lng":11.42,"stimmen":{},"herkunft":{"name":{"quelle":"auto"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b08","region":"r5","kategorie":"nightlife","name":"Beispiel: Rooftop-Bar","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pd","lat":47.073,"lng":15.442,"stimmen":{"pd":"ja","pa":"ja","pb":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":"alle"}],"pinnwand":[{"id":"t-b01","titel":"Beispiel: Was man im Supermarkt kaufen muss","text":"Platzhalter. So landet ein Tipp ohne festen Ort hier, zum Beispiel die Snack-Liste aus einem TikTok.","von":"pc","region":null,"quelle_url":null,"herkunft":{"titel":{"quelle":"beitrag","von":"pc"},"text":{"quelle":"beitrag","von":"pc"}},"platzhalter":true}],"checkliste":{"punkte":[{"id":"c-pass","text":"Reisepass gültig","hinweis":"Nötige Restlaufzeit je Land prüfen [ungeprüft]"},{"id":"c-einreise","text":"Einreise / Visum geklärt","hinweis":"Regeln je Ziel-Land prüfen [ungeprüft]"},{"id":"c-fuehrerschein","text":"Internationaler Führerschein","hinweis":"Nur wer Roller oder Auto fahren will"},{"id":"c-versicherung","text":"Reiseversicherung","hinweis":null},{"id":"c-karte","text":"Bankkarte fürs Ausland freigeschaltet","hinweis":null}],"erledigt":{"c-pass":["pa","pb"],"c-versicherung":["pa"]}}};
-const VERSION = "ef8d2dfdfd";
-const MODUS = "vorschau"; // "vorschau": Personenwechsel ohne Link erlaubt; "familie": nur per persönlichem Link
+const DATEN = {"_hinweis":"Einzige Datenquelle. index.html wird daraus gebaut (tools/bauen.py), nie von Hand bearbeiten. ALLES mit platzhalter=true ist erfunden: Die Platzhalter-Ziele liegen absichtlich in Österreich, damit sie niemand für die echte Reise hält.","reise":{"titel":"Familienurlaub","platzhalter":true},"kategorien":[{"id":"essen","name":"Essen"},{"id":"nightlife","name":"Nightlife"},{"id":"tempel","name":"Tempel"},{"id":"sehenswert","name":"Sehenswürdigkeiten"},{"id":"praktisch","name":"Praktisch"}],"personen":[{"id":"pa","name":"Person A","token":null,"platzhalter":true},{"id":"pb","name":"Person B","token":null,"platzhalter":true},{"id":"pc","name":"Person C","token":null,"platzhalter":true},{"id":"pd","name":"Person D","token":null,"platzhalter":true}],"regionen":[{"id":"r1","name":"Ziel 1","lat":48.2082,"lng":16.3738,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.2005,"lng":16.369,"von":"2026-10-12","bis":"2026-10-16"},"platzhalter":true},{"id":"r2","name":"Ziel 2","lat":48.3069,"lng":14.2858,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.303,"lng":14.29,"von":"2026-10-16","bis":"2026-10-20"},"platzhalter":true},{"id":"r3","name":"Ziel 3","lat":47.8095,"lng":13.055,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.805,"lng":13.042,"von":"2026-10-20","bis":"2026-10-25"},"platzhalter":true},{"id":"r4","name":"Ziel 4","lat":47.2692,"lng":11.4041,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.265,"lng":11.395,"von":"2026-10-25","bis":"2026-10-29"},"platzhalter":true},{"id":"r5","name":"Ziel 5","lat":47.0707,"lng":15.4395,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.067,"lng":15.43,"von":"2026-10-29","bis":"2026-11-02"},"platzhalter":true}],"spots":[{"id":"s-b01","region":"r1","kategorie":"essen","name":"Beispiel: Nudelstand","beschreibung":"Platzhalter. Ein Fixpunkt: von der Familie abgestimmt, mit Termin.","stufe":"fix","termin":{"datum":"2026-10-13","zeit":"19:00"},"quelle_url":null,"von":"pa","lat":48.21,"lng":16.378,"stimmen":{"pa":"ja","pb":"ja","pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b02","region":"r1","kategorie":"tempel","name":"Beispiel: Tempel am Hang","beschreibung":"Platzhalter. Eine Idee zur Abstimmung. Kategorie und Ort hat die Automatik vorgeschlagen, deshalb gestrichelt.","stufe":"idee","termin":null,"quelle_url":null,"von":"pb","lat":48.215,"lng":16.36,"stimmen":{"pb":"ja","pc":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pb"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b03","region":"r1","kategorie":"praktisch","name":"Beispiel: Rollerverleih","beschreibung":"Platzhalter. Person A fragt nur Person C: machen wir das zu zweit?","stufe":"idee","termin":null,"quelle_url":null,"von":"pa","lat":48.196,"lng":16.382,"stimmen":{"pa":"ja"},"herkunft":{"name":{"quelle":"hand","von":"pa"},"beschreibung":{"quelle":"hand","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":["pa","pc"]},{"id":"s-b04","region":"r2","kategorie":"nightlife","name":"Beispiel: Bar am Wasser","beschreibung":"Platzhalter. Nur für Person A: selbst auf Instagram gesehen, nicht abgestimmt.","stufe":"privat","termin":null,"quelle_url":null,"von":"pa","lat":48.31,"lng":14.295,"stimmen":{},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b05","region":"r3","kategorie":"sehenswert","name":"Beispiel: Aussichtspunkt","beschreibung":"Platzhalter.","stufe":"fix","termin":{"datum":"2026-10-22","zeit":null},"quelle_url":null,"von":"pd","lat":47.795,"lng":13.047,"stimmen":{"pa":"ja","pb":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b06","region":"r3","kategorie":"essen","name":"Beispiel: Markt am Abend","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pc","lat":47.8,"lng":13.04,"stimmen":{"pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pc"},"beschreibung":{"quelle":"beitrag","von":"pc"},"kategorie":{"quelle":"hand","von":"pc"},"ort":{"quelle":"hand","von":"pc"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b07","region":"r4","kategorie":"sehenswert","name":"Beispiel: Wasserfall","beschreibung":"Platzhalter. Ein Beitrag, bei dem die Automatik nur rät: wartet auf Bestätigung.","stufe":"vorschlag","termin":null,"quelle_url":null,"von":"pb","lat":47.28,"lng":11.42,"stimmen":{},"herkunft":{"name":{"quelle":"auto"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b08","region":"r5","kategorie":"nightlife","name":"Beispiel: Rooftop-Bar","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pd","lat":47.073,"lng":15.442,"stimmen":{"pd":"ja","pa":"ja","pb":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":"alle"}],"pinnwand":[{"id":"t-b01","titel":"Beispiel: Was man im Supermarkt kaufen muss","text":"Platzhalter. So landet ein Tipp ohne festen Ort hier, zum Beispiel die Snack-Liste aus einem TikTok.","von":"pc","region":null,"quelle_url":null,"herkunft":{"titel":{"quelle":"beitrag","von":"pc"},"text":{"quelle":"beitrag","von":"pc"}},"platzhalter":true}],"checkliste":{"punkte":[{"id":"c-pass","text":"Reisepass gültig","hinweis":"Nötige Restlaufzeit je Land prüfen [ungeprüft]"},{"id":"c-einreise","text":"Einreise / Visum geklärt","hinweis":"Regeln je Ziel-Land prüfen [ungeprüft]"},{"id":"c-fuehrerschein","text":"Internationaler Führerschein","hinweis":"Nur wer Roller oder Auto fahren will"},{"id":"c-versicherung","text":"Reiseversicherung","hinweis":null},{"id":"c-karte","text":"Bankkarte fürs Ausland freigeschaltet","hinweis":null}],"erledigt":{"c-pass":["pa","pb"],"c-versicherung":["pa"]}}};
+const CLOUD = {"url":"https://rcgzzrwxodkfujsikxow.supabase.co","publishableKey":"sb_publishable_aaozgATu50NvdnfMuSP3Nw_-xlEwmJR"};
+const VERSION = "73c1aa02c1";
+const MODUS = "familie"; // "vorschau": Personenwechsel ohne Link erlaubt; "familie": nur per persönlichem Link
 
 /* ---------- Grundlagen ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -358,7 +373,7 @@ const speicher = {
 };
 function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.z); toast.z = setTimeout(() => (el.hidden = true), 2600); }
 const farbe = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const neueId = (p) => p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const neueId = (p) => CLOUD && crypto.randomUUID ? crypto.randomUUID() : p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const zufallsToken = () => { const a = new Uint8Array(12); crypto.getRandomValues(a); return [...a].map((b) => "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 56]).join(""); };
 
 const GLYPHEN = {
@@ -398,7 +413,8 @@ const kmText = (d) => (d < 1 ? `${Math.max(50, Math.round((d * 1000) / 50) * 50)
    Alle Personen auf diesem Gerät teilen sie, damit sich Einladen und Abstimmen
    in der Vorschau mit Personenwechsel echt durchspielen lassen.
    ========================================================================== */
-const WELT_KEY = "welt";
+const WELT_KEY = CLOUD ? "welt-cloud:" + new URL(CLOUD.url).hostname : "welt";
+const ICH_KEY = CLOUD ? "ich-cloud:" + new URL(CLOUD.url).hostname : "ich";
 function saat() {
   const reiseId = "reise-1";
   return {
@@ -413,8 +429,207 @@ function saat() {
   };
 }
 let welt = speicher.lesen(WELT_KEY, null) || saat();
-const sichern = () => speicher.schreiben(WELT_KEY, welt);
+let cloudStill = false;
+const sichern = () => {
+  speicher.schreiben(WELT_KEY, welt);
+  if (CLOUD && !cloudStill) cloudSpeichernPlanen();
+};
 let ich = null, reise = null;
+
+/* ---------- Supabase: gemeinsamer Stand, lokale Kopie bleibt offline lesbar ---------- */
+let cloudClient = null;
+let cloudReiseId = null;
+let cloudMitgliedId = null;
+let cloudToken = null;
+let cloudSpeicherTimer = null;
+let cloudLadeTimer = null;
+let cloudSpeichert = false;
+let cloudNochmal = false;
+let cloudIds = { ziele: new Set(), eintraege: new Set(), kommentare: new Set(), punkte: new Set() };
+
+const cloudTokenKey = () => "cloud-token:" + new URL(CLOUD.url).hostname;
+function tokenAusLink() {
+  const erster = decodeURIComponent(location.hash.slice(1)).split("~")[0];
+  const token = erster.startsWith("t=") ? erster.slice(2) : erster;
+  return /^[A-Za-z0-9]{16,32}$/.test(token) ? token : null;
+}
+function cloudPruefen(result, name) {
+  if (result.error) throw new Error(`${name}: ${result.error.message}`);
+  return result.data || [];
+}
+function cloudSpeichernPlanen() {
+  if (!cloudClient || !cloudReiseId || !ich) return;
+  clearTimeout(cloudSpeicherTimer);
+  cloudSpeicherTimer = setTimeout(cloudSpeichern, 450);
+}
+function cloudNeuLadenPlanen() {
+  if (!cloudClient || !cloudReiseId) return;
+  clearTimeout(cloudLadeTimer);
+  cloudLadeTimer = setTimeout(() => cloudLaden(true).catch((e) => console.warn(e)), 300);
+}
+async function cloudLaden(neuZeichnen = false) {
+  const [rr, mm, zz, ee, ss, kk, pp, dd] = await Promise.all([
+    cloudClient.from("reisen").select("id,titel,erstellt"),
+    cloudClient.from("mitglieder").select("id,reise_id,name,farbe,rolle,widerrufen,erstellt"),
+    cloudClient.from("ziele").select("id,reise_id,name,lat,lng,hotel_name,hotel_adresse,hotel_lat,hotel_lng,von,bis,erstellt").order("von"),
+    cloudClient.from("eintraege").select("id,reise_id,ziel_id,art,kategorie,name,beschreibung,lat,lng,stufe,geteilt_mit,termin_datum,termin_zeit,quelle_url,von,herkunft,erstellt,geaendert"),
+    cloudClient.from("stimmen").select("eintrag_id,mitglied_id,wert,geaendert"),
+    cloudClient.from("kommentare").select("id,eintrag_id,mitglied_id,text,erstellt").order("erstellt"),
+    cloudClient.from("checkliste_punkte").select("id,reise_id,text,hinweis,reihenfolge").order("reihenfolge"),
+    cloudClient.from("checkliste_erledigt").select("punkt_id,mitglied_id,erledigt_am"),
+  ]);
+  const reisen = cloudPruefen(rr, "Reisen"), mitglieder = cloudPruefen(mm, "Mitglieder");
+  const ziele = cloudPruefen(zz, "Ziele"), eintraege = cloudPruefen(ee, "Einträge");
+  const stimmen = cloudPruefen(ss, "Stimmen"), kommentare = cloudPruefen(kk, "Kommentare");
+  const punkte = cloudPruefen(pp, "Checkliste"), erledigt = cloudPruefen(dd, "Erledigt");
+  if (!reisen.length || !mitglieder.some((m) => m.id === cloudMitgliedId)) throw new Error("Diese Einladung hat keinen Zugriff auf eine Reise.");
+
+  const aktuell = mitglieder.find((m) => m.id === cloudMitgliedId);
+  const tokenMap = new Map([[cloudMitgliedId, cloudToken]]);
+  if (aktuell?.rolle === "planer") {
+    const inv = cloudPruefen(await cloudClient.rpc("einladungen", { p_reise: cloudReiseId }), "Einladungen");
+    for (const x of inv) tokenMap.set(x.mitglied_id, x.einladung_token);
+  }
+  const stimmenJe = new Map();
+  for (const s of stimmen) (stimmenJe.get(s.eintrag_id) || stimmenJe.set(s.eintrag_id, {}).get(s.eintrag_id))[s.mitglied_id] = s.wert;
+  const kommentareJe = new Map();
+  for (const k of kommentare) {
+    if (!kommentareJe.has(k.eintrag_id)) kommentareJe.set(k.eintrag_id, []);
+    kommentareJe.get(k.eintrag_id).push({ id: k.id, von: k.mitglied_id, text: k.text, zeit: k.erstellt });
+  }
+  const gemeinsame = eintraege.filter((e) => e.art !== "tipp").map((e) => ({
+    id: e.id, reise: e.reise_id, region: e.ziel_id, art: e.art, kategorie: e.kategorie,
+    name: e.name, beschreibung: e.beschreibung || "", lat: e.lat, lng: e.lng, stufe: e.stufe,
+    geteilt_mit: e.geteilt_mit, termin: e.termin_datum ? { datum: e.termin_datum, zeit: e.termin_zeit?.slice(0, 5) || null } : null,
+    quelle_url: e.quelle_url, von: e.von, herkunft: e.herkunft || {}, erstellt: e.erstellt,
+    geaendert: e.geaendert, stimmen: stimmenJe.get(e.id) || {}, kommentare: kommentareJe.get(e.id) || [],
+  }));
+  const tipps = eintraege.filter((e) => e.art === "tipp").map((e) => ({
+    id: e.id, reise: e.reise_id, titel: e.name, text: e.beschreibung || "", von: e.von,
+    region: e.ziel_id, quelle_url: e.quelle_url, herkunft: e.herkunft || {}, erstellt: e.erstellt,
+  }));
+  const checkliste = {};
+  for (const r of reisen) {
+    const rp = punkte.filter((p) => p.reise_id === r.id).map((p) => ({ id: p.id, text: p.text, hinweis: p.hinweis }));
+    const re = {};
+    for (const p of rp) re[p.id] = erledigt.filter((x) => x.punkt_id === p.id).map((x) => x.mitglied_id);
+    checkliste[r.id] = { punkte: rp, erledigt: re };
+  }
+  const neu = {
+    v: 2,
+    personen: mitglieder.map((m) => ({ id: m.id, name: m.name, farbe: m.farbe, token: tokenMap.get(m.id) || null })),
+    reisen: reisen.map((r) => ({ id: r.id, titel: r.titel, mitglieder: mitglieder.filter((m) => m.reise_id === r.id).map((m) => ({ person: m.id, rolle: m.rolle })) })),
+    ziele: ziele.map((z) => ({ id: z.id, reise: z.reise_id, name: z.name, lat: z.lat, lng: z.lng,
+      hotel: { name: z.hotel_name, adresse: z.hotel_adresse, lat: z.hotel_lat, lng: z.hotel_lng, von: z.von, bis: z.bis } })),
+    eintraege: gemeinsame,
+    pinnwand: tipps,
+    checkliste,
+  };
+  cloudStill = true;
+  welt = neu;
+  speicher.schreiben(WELT_KEY, welt);
+  speicher.schreiben(ICH_KEY, cloudMitgliedId);
+  cloudIds = {
+    ziele: new Set(ziele.map((x) => x.id)),
+    eintraege: new Set(eintraege.map((x) => x.id)),
+    kommentare: new Set(kommentare.map((x) => x.id)),
+    punkte: new Set(punkte.map((x) => x.id)),
+  };
+  cloudStill = false;
+  ich = welt.personen.find((p) => p.id === cloudMitgliedId) || ich;
+  reise = welt.reisen.find((r) => r.id === cloudReiseId) || reise;
+  if (neuZeichnen && gestartet) alles();
+}
+async function cloudSpeichern() {
+  if (cloudSpeichert) { cloudNochmal = true; return; }
+  cloudSpeichert = true;
+  try {
+    const istPlaner = rolle(ich.id) === "planer";
+    const lokaleZiele = welt.ziele.filter((z) => z.reise === cloudReiseId);
+    const lokaleEintraege = welt.eintraege.filter((e) => e.reise === cloudReiseId);
+    const lokaleTipps = welt.pinnwand.filter((e) => e.reise === cloudReiseId);
+    const eintragZeilen = lokaleEintraege.map((e) => ({
+      id: e.id, reise_id: e.reise, ziel_id: e.region || null, art: e.art || "ort", kategorie: e.kategorie || null,
+      name: e.name, beschreibung: e.beschreibung || null, lat: e.lat, lng: e.lng, stufe: e.stufe,
+      geteilt_mit: e.geteilt_mit || null, termin_datum: e.termin?.datum || null, termin_zeit: e.termin?.zeit || null,
+      quelle_url: e.quelle_url || null, von: e.von, herkunft: e.herkunft || {},
+    })).concat(lokaleTipps.map((t) => ({
+      id: t.id, reise_id: t.reise, ziel_id: t.region || null, art: "tipp", kategorie: null,
+      name: t.titel, beschreibung: t.text || null, lat: null, lng: null, stufe: "fix", geteilt_mit: null,
+      termin_datum: null, termin_zeit: null, quelle_url: t.quelle_url || null, von: t.von, herkunft: t.herkunft || {},
+    })));
+    const alleIds = new Set(eintragZeilen.map((x) => x.id));
+    const geloescht = [...cloudIds.eintraege].filter((id) => !alleIds.has(id));
+    if (geloescht.length) cloudPruefen(await cloudClient.from("eintraege").delete().in("id", geloescht), "Einträge löschen");
+    if (eintragZeilen.length) cloudPruefen(await cloudClient.from("eintraege").upsert(eintragZeilen, { onConflict: "id" }), "Einträge sichern");
+
+    if (istPlaner) {
+      const zielIds = new Set(lokaleZiele.map((x) => x.id));
+      const zGeloescht = [...cloudIds.ziele].filter((id) => !zielIds.has(id));
+      if (zGeloescht.length) cloudPruefen(await cloudClient.from("ziele").delete().in("id", zGeloescht), "Ziele löschen");
+      if (lokaleZiele.length) cloudPruefen(await cloudClient.from("ziele").upsert(lokaleZiele.map((z) => ({
+        id: z.id, reise_id: z.reise, name: z.name, lat: z.lat, lng: z.lng, hotel_name: z.hotel.name,
+        hotel_adresse: z.hotel.adresse || null, hotel_lat: z.hotel.lat, hotel_lng: z.hotel.lng,
+        von: z.hotel.von, bis: z.hotel.bis,
+      })), { onConflict: "id" }), "Ziele sichern");
+    }
+
+    const meineStimmen = lokaleEintraege.flatMap((e) => e.stimmen?.[ich.id] ? [{ eintrag_id: e.id, mitglied_id: ich.id, wert: e.stimmen[ich.id] }] : []);
+    if (lokaleEintraege.length) cloudPruefen(await cloudClient.from("stimmen").delete().eq("mitglied_id", ich.id).in("eintrag_id", lokaleEintraege.map((e) => e.id)), "Stimmen abgleichen");
+    if (meineStimmen.length) cloudPruefen(await cloudClient.from("stimmen").upsert(meineStimmen, { onConflict: "eintrag_id,mitglied_id" }), "Stimmen sichern");
+
+    const kommentarZeilen = lokaleEintraege.flatMap((e) => (e.kommentare || []).filter((k) => k.id && k.von === ich.id).map((k) => ({ id: k.id, eintrag_id: e.id, mitglied_id: k.von, text: k.text, erstellt: k.zeit })));
+    if (kommentarZeilen.length) cloudPruefen(await cloudClient.from("kommentare").upsert(kommentarZeilen, { onConflict: "id" }), "Kommentare sichern");
+
+    const cl = welt.checkliste[cloudReiseId] || { punkte: [], erledigt: {} };
+    if (istPlaner && cl.punkte.length) cloudPruefen(await cloudClient.from("checkliste_punkte").upsert(cl.punkte.map((p, i) => ({
+      id: p.id, reise_id: cloudReiseId, text: p.text, hinweis: p.hinweis || null, reihenfolge: i,
+    })), { onConflict: "id" }), "Checkliste sichern");
+    const punktIds = cl.punkte.map((p) => p.id);
+    if (punktIds.length) cloudPruefen(await cloudClient.from("checkliste_erledigt").delete().eq("mitglied_id", ich.id).in("punkt_id", punktIds), "Checkliste abgleichen");
+    const meineHaken = cl.punkte.filter((p) => (cl.erledigt[p.id] || []).includes(ich.id)).map((p) => ({ punkt_id: p.id, mitglied_id: ich.id }));
+    if (meineHaken.length) cloudPruefen(await cloudClient.from("checkliste_erledigt").upsert(meineHaken, { onConflict: "punkt_id,mitglied_id" }), "Checkliste abhaken");
+    cloudIds.eintraege = alleIds;
+    cloudIds.ziele = new Set(lokaleZiele.map((x) => x.id));
+  } catch (e) {
+    console.error(e);
+    toast("Online-Speichern fehlgeschlagen · lokal bleibt alles erhalten");
+  } finally {
+    cloudSpeichert = false;
+    if (cloudNochmal) { cloudNochmal = false; cloudSpeichernPlanen(); }
+  }
+}
+async function cloudStart() {
+  if (!CLOUD) return true;
+  if (!window.supabase?.createClient) throw new Error("Supabase-Bibliothek konnte nicht geladen werden.");
+  cloudClient = window.supabase.createClient(CLOUD.url, CLOUD.publishableKey, { auth: { persistSession: true, autoRefreshToken: true } });
+  let session = cloudPruefen(await cloudClient.auth.getSession(), "Anmeldung").session;
+  if (!session) session = cloudPruefen(await cloudClient.auth.signInAnonymously(), "Anonyme Anmeldung").session;
+  cloudToken = tokenAusLink() || speicher.lesen(cloudTokenKey(), null);
+  if (!cloudToken) return false;
+  const beitritt = cloudPruefen(await cloudClient.rpc("beitreten", { p_token: cloudToken }), "Einladung");
+  if (!beitritt[0]) throw new Error("Einladung ungültig oder widerrufen.");
+  cloudMitgliedId = beitritt[0].mitglied_id;
+  cloudReiseId = beitritt[0].reise_id;
+  speicher.schreiben(cloudTokenKey(), cloudToken);
+  await cloudLaden();
+  const tabellen = ["reisen", "mitglieder", "ziele", "eintraege", "stimmen", "kommentare", "checkliste_punkte", "checkliste_erledigt"];
+  let kanal = cloudClient.channel("familienurlaub-" + cloudReiseId);
+  for (const t of tabellen) kanal = kanal.on("postgres_changes", { event: "*", schema: "public", table: t }, cloudNeuLadenPlanen);
+  kanal.subscribe();
+  return true;
+}
+async function cloudPersonAnlegen(name) {
+  const farbeNeu = PFARBEN[welt.personen.length % PFARBEN.length];
+  const data = cloudPruefen(await cloudClient.rpc("mitglied_anlegen", { p_reise: reise.id, p_name: name, p_farbe: farbeNeu }), "Einladen");
+  await cloudLaden(true);
+  return data[0]?.mitglied_id || null;
+}
+async function cloudLinkErneuern(pid) {
+  const token = cloudPruefen(await cloudClient.rpc("einladung_erneuern", { p_mitglied: pid }), "Link erneuern");
+  await cloudLaden(true);
+  return token;
+}
 const P = (id) => welt.personen.find((p) => p.id === id);
 const pfarbe = (id) => PFARBEN[Math.max(0, welt.personen.findIndex((p) => p.id === id)) % PFARBEN.length];
 const kuerzel = (id) => { const n = P(id)?.name || "?"; return n.startsWith("Person ") ? n.slice(7, 9) : n.slice(0, 2); };
@@ -585,7 +800,7 @@ function planZeichnen() {
       <div class="karte">
         <div class="hotel-kopf"><div class="pin-hotel">${svg("hotel", "")}</div>
           <div><div class="hotel-name">${i + 1}. ${esc(r.name)} <button class="knopf klein" data-ziel="${r.id}" style="float:right">ändern</button></div>
-          <div class="hotel-zeit">${esc(r.hotel.name)}<br>${spanne(r.hotel)} · ${naechte(r.hotel)} Nächte ${r.platzhalter ? '<span class="pl">Platzhalter</span>' : ""}</div></div></div>
+          <div class="hotel-zeit">${esc(r.hotel.name)}${r.hotel.adresse ? `<br>${esc(r.hotel.adresse)}` : ""}<br>${spanne(r.hotel)} · ${naechte(r.hotel)} Nächte ${r.platzhalter ? '<span class="pl">Platzhalter</span>' : ""}</div></div></div>
         ${tageVon(r.id).map((d) => {
           const an = fix.filter((s) => s.termin?.datum === iso(d)).sort((a, b) => (a.termin.zeit || "99").localeCompare(b.termin.zeit || "99"));
           const ev = events.filter((s) => s.termin.datum === iso(d));
@@ -613,7 +828,7 @@ function ichZeichnen() {
       ${MODUS === "vorschau" ? `<button class="reise-knopf" id="wechsel">${av(ich.id)} Person wechseln</button>` : ""}</div>
     <button class="reise-knopf" id="reise-wahl">Reise: <b>${esc(reise?.titel || "keine")}</b> ▾</button>
     <div class="aktionen">
-      <button class="aktion haupt" id="a-einwerfen"><b>+ Beitrag einwerfen</b><span>Link aus TikTok oder Instagram einfügen, eine Zeile dazu. Die App schlägt Ort und Kategorie vor.</span></button>
+      <button class="aktion haupt" id="a-einwerfen"><b>+ Hinzufügen</b><span>Link aus TikTok, Instagram oder Google Maps einfügen oder einen Ort suchen. Die App schlägt Ort und Kategorie vor.</span></button>
       <button class="aktion" id="a-karte"><b>Auf der Karte</b><span>Einen Punkt selbst antippen</span></button>
       <button class="aktion" id="a-suche"><b>Suchen</b><span>In allen Einträgen und Notizen</span></button>
     </div>
@@ -678,7 +893,7 @@ function familieZeichnen() {
   if ($("#tipp-neu")) $("#tipp-neu").onclick = () => tippDialog();
   if (famArt === "leute") leuteBinden();
 }
-const linkFuer = (token) => location.href.split("#")[0] + "#" + token;
+const linkFuer = (token) => location.href.split("#")[0] + "#" + (CLOUD ? "t=" + encodeURIComponent(token) : token);
 function leuteHtml() {
   const ichPlaner = rolle(ich.id) === "planer";
   return `<div class="karte leute">${reise.mitglieder.map((m) => `<div class="person-zeile">${av(m.person)}
@@ -692,8 +907,14 @@ function leuteHtml() {
 function leuteBinden() {
   $("#familie").querySelectorAll("[data-link]").forEach((b) => (b.onclick = () => linkZeigen(b.dataset.link)));
   const f = $("#person-neu");
-  if (f) f.onsubmit = (e) => {
+  if (f) f.onsubmit = async (e) => {
     e.preventDefault(); const name = $("#p-name").value.trim(); if (!name) return;
+    if (CLOUD) {
+      f.querySelector("button").disabled = true;
+      try { const pid = await cloudPersonAnlegen(name); toast(`${name} eingeladen`); familieZeichnen(); if (pid) linkZeigen(pid); }
+      catch (err) { console.error(err); toast("Einladen fehlgeschlagen"); }
+      return;
+    }
     const p = { id: neueId("p"), name, token: zufallsToken() };
     welt.personen.push(p); reise.mitglieder.push({ person: p.id, rolle: "mitreisend" }); sichern();
     toast(`${name} eingeladen`); familieZeichnen(); linkZeigen(p.id);
@@ -705,7 +926,14 @@ function linkZeigen(pid) {
     <div class="reihe"><button class="knopf klein voll" id="l-kopie">Kopieren</button>${darfErneuern ? `<button class="knopf klein nein" id="l-neu">Link erneuern</button>` : ""}</div>
     <span class="hinweis">${pid === ich.id ? "Damit kommst du auf jedem Gerät hinein." : `Schick ihn ${esc(p.name)} privat, z. B. im Familienchat.`}</span></div>`;
   $("#l-kopie").onclick = () => kopieren(link);
-  if ($("#l-neu")) $("#l-neu").onclick = () => { p.token = zufallsToken(); sichern(); toast("Neuer Link. Der alte gilt nicht mehr."); linkZeigen(pid); };
+  if ($("#l-neu")) $("#l-neu").onclick = async () => {
+    if (CLOUD) {
+      try { await cloudLinkErneuern(pid); toast("Neuer Link. Der alte gilt nicht mehr."); linkZeigen(pid); }
+      catch (err) { console.error(err); toast("Link konnte nicht erneuert werden"); }
+      return;
+    }
+    p.token = zufallsToken(); sichern(); toast("Neuer Link. Der alte gilt nicht mehr."); linkZeigen(pid);
+  };
 }
 function tippDialog() {
   const d = oeffnen(`<div class="d-kopf"><span class="ikon idee">${svg("tipp")}</span><div><h2 class="titel" style="font-size:20px">Neuer Tipp</h2></div><button class="zu" aria-label="Schließen">&times;</button></div>
@@ -757,6 +985,7 @@ function hotelDetail(r, i) {
   const d = oeffnen(`<div class="d-kopf"><span class="pin-hotel">${svg("hotel", "")}</span><div><h2 class="titel" style="font-size:20px">${esc(r.hotel.name)}</h2>
     <div class="hotel-zeit">${i + 1}. ${esc(r.name)} · ${spanne(r.hotel)} · ${naechte(r.hotel)} Nächte</div></div><button class="zu" aria-label="Schließen">&times;</button></div>
     <div class="d-teil"><h3 class="abschnitt">Rund ums Hotel</h3>${umkreis.length ? `<div class="karte">${umkreis.map(({ s, d }) => zeile(s, kmText(d))).join("")}</div>` : `<p class="leer">Noch nichts in der Nähe eingetragen.</p>`}</div>
+    ${r.hotel.adresse ? `<div class="d-teil"><b>Adresse</b><p>${esc(r.hotel.adresse)}</p></div>` : ""}
     <div class="d-teil"><div class="reihe"><a class="knopf" href="https://www.google.com/maps/search/?api=1&query=${r.hotel.lat},${r.hotel.lng}" target="_blank" rel="noopener noreferrer">In Google Maps öffnen</a><button class="knopf" data-ziel="${r.id}">Ziel ändern</button></div></div>`);
   binden(d);
   d.querySelector("[data-ziel]").onclick = () => zielDialog(r.id);
@@ -812,7 +1041,7 @@ function detail(id, edit = null) {
   if (form) { form.onsubmit = (e) => { e.preventDefault(); sichernFeld(id, edit, form.elements.wert.value.trim()); }; form.elements.wert.focus(); }
   d.querySelectorAll("[data-x]").forEach((b) => (b.onclick = () => aktion(id, b.dataset.x, b.dataset.p, b)));
   const kf = $("#komm-form");
-  if (kf) kf.onsubmit = (e) => { e.preventDefault(); const t = $("#komm-text").value.trim(); if (!t) return; (s.kommentare ||= []).push({ von: ich.id, text: t, zeit: new Date().toISOString() }); sichern(); detail(id); };
+  if (kf) kf.onsubmit = (e) => { e.preventDefault(); const t = $("#komm-text").value.trim(); if (!t) return; (s.kommentare ||= []).push({ id: neueId("k"), von: ich.id, text: t, zeit: new Date().toISOString() }); sichern(); detail(id); };
 }
 function editor(name, s) {
   const ab = `<button class="knopf klein" type="button" data-abbrechen>abbrechen</button>`;
@@ -848,7 +1077,10 @@ function aktion(id, x, p, knopf) {
   if (x === "ja" || x === "nein") { (s.stimmen ||= {})[ich.id] = x; toast(x === "ja" ? "Du bist dabei" : "Abgelehnt"); }
   if (x === "fix" || x === "termin") { const t = $("#tag-wahl").value, zeit = $("#zeit-wahl").value || null; s.stufe = "fix"; s.termin = t ? { datum: t, zeit } : null; toast("Im Plan eingetragen"); }
   if (x === "eventtag") { const t = $("#ev-tag").value; s.termin = t ? { datum: t, zeit: s.termin?.zeit || null } : null; toast("Datum gesichert"); }
-  if (x === "teilen") return kopieren(location.href.split("#")[0] + "#" + id);
+  if (x === "teilen") {
+    if (CLOUD) { const u = new URL(location.href); u.hash = ""; u.searchParams.set("entry", id); return kopieren(u.toString()); }
+    return kopieren(location.href.split("#")[0] + "#" + id);
+  }
   if (x === "loeschen") {
     if (!knopf.dataset.sicher) { knopf.dataset.sicher = "1"; knopf.textContent = "Wirklich löschen?"; return; }
     welt.eintraege = welt.eintraege.filter((e) => e.id !== id); sichern(); $("#detail").close(); alles(); toast("Gelöscht"); return;
@@ -874,64 +1106,149 @@ async function tiktokText(url) {
     const j = await res.json(); return j.title || null;
   } catch { return null; }
 }
-async function ortSuchen(q, nahe, eng = false) {
+/* Server-Funktion "einlesen" (nur Cloud-Fassung): löst Kurzlinks auf, holt TikTok-/Instagram-Text, KI-Vorschlag. */
+async function einlesenServer(url, zeile, ziel) {
+  if (!cloudClient?.functions) return null;
+  try {
+    const { data, error } = await cloudClient.functions.invoke("einlesen", { body: { url, zeile, ziel } });
+    return error ? null : data;
+  } catch { return null; }
+}
+/* @rein-start: reine Hilfsfunktionen, per tests/test_eingang.py geprüft */
+function linkAusText(text) {
+  const m = String(text || "").match(/https?:\/\/[^\s<>"']+/);
+  return m ? m[0].replace(/[),.;!?]+$/, "") : null;
+}
+function mapsOrt(url) {
+  let u; try { u = new URL(url); } catch { return null; }
+  const host = u.hostname.replace(/^www\./, "");
+  const istMaps = /(^|\.)google\.[a-z.]+$/.test(host) && /\/maps|maps\./.test(u.hostname + u.pathname) || host === "maps.apple.com";
+  if (!istMaps) return null;
+  const pfad = decodeURIComponent(u.pathname);
+  const name = (pfad.match(/\/place\/([^/]+)/)?.[1] || u.searchParams.get("q") || u.searchParams.get("query") || "").replace(/\+/g, " ").trim();
+  const zahl = "(-?\\d{1,2}\\.\\d+),\\s*(-?\\d{1,3}\\.\\d+)";
+  const muster = [new RegExp("!3d(-?\\d+\\.\\d+)!4d(-?\\d+\\.\\d+)"), new RegExp("@" + zahl), new RegExp("^" + zahl + "$")];
+  const kandidaten = [pfad, ...["q", "query", "ll", "sll", "center", "destination"].map((k) => u.searchParams.get(k) || "")];
+  for (const re of muster) for (const s of kandidaten) {
+    const m = s.match(re);
+    if (m) {
+      const lat = +m[1], lng = +m[2];
+      if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { name: /^-?\d/.test(name) ? "" : name, lat: +lat.toFixed(6), lng: +lng.toFixed(6) };
+    }
+  }
+  return name ? { name, lat: null, lng: null } : null;
+}
+function istKurzlink(url) { return /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|vt\.tiktok\.com|vm\.tiktok\.com)\//.test(url || ""); }
+/* @rein-ende */
+async function ortSuchenNominatim(q, nahe, eng) {
   const u = new URL("https://nominatim.openstreetmap.org/search");
   u.search = new URLSearchParams({ format: "jsonv2", limit: "6", "accept-language": "de", q });
   if (nahe) { u.searchParams.set("viewbox", `${nahe.lng - 0.5},${nahe.lat + 0.5},${nahe.lng + 0.5},${nahe.lat - 0.5}`); if (eng) u.searchParams.set("bounded", "1"); }
   const res = await fetch(u); if (!res.ok) throw new Error("HTTP " + res.status);
   return (await res.json()).map((x) => ({ name: x.name || x.display_name.split(",")[0], voll: x.display_name, lat: +(+x.lat).toFixed(6), lng: +(+x.lon).toFixed(6) }));
 }
-function einwerfen() {
+/* Photon (komoot) findet Restaurants, Bars und Läden mit ungenauem Namen besser als Nominatim. */
+async function ortSuchenPhoton(q, nahe) {
+  const u = new URL("https://photon.komoot.io/api/");
+  u.search = new URLSearchParams({ q, limit: "8", lang: "de" });
+  if (nahe) { u.searchParams.set("lat", nahe.lat); u.searchParams.set("lon", nahe.lng); }
+  const res = await fetch(u); if (!res.ok) throw new Error("HTTP " + res.status);
+  return (await res.json()).features.map((f) => {
+    const p = f.properties, [lng, lat] = f.geometry.coordinates;
+    return { name: p.name || p.street || q, voll: [p.name, p.street, p.district || p.city, p.state, p.country].filter(Boolean).join(", "), lat: +lat.toFixed(6), lng: +lng.toFixed(6) };
+  });
+}
+async function ortSuchen(q, nahe, eng = false) {
+  let treffer = [];
+  try { treffer = await ortSuchenNominatim(q, nahe, eng); } catch {}
+  if (treffer.length < 3) {
+    try {
+      const weitere = (await ortSuchenPhoton(q, nahe)).filter((p) => !nahe || km(p, nahe) < 80);
+      for (const p of weitere) if (!treffer.some((t) => km(t, p) < 0.05)) treffer.push(p);
+    } catch {}
+  }
+  return treffer.slice(0, 8);
+}
+function einwerfen(vorbelegt = {}) {
   if (!reise) return reiseDialog();
   if (!REIHE.length) { toast("Leg zuerst ein Ziel an, dann gehören Beiträge dazu."); return zielDialog(null); }
   const start = auswahl && REG[auswahl] ? auswahl : (aktuelleRegion() || REIHE[0]).id;
-  const e = { link: "", zeile: "", region: start, istEvent: false, datum: "", phase: 1, vorschlag: null, kandidaten: [], gewaehlt: null, kat: null, katVonHand: false, name: "", caption: null, fehler: "" };
+  const e = { link: vorbelegt.link || "", zeile: vorbelegt.zeile || "", region: start, istEvent: false, datum: "", phase: 1, vorschlag: null, kandidaten: [], gewaehlt: null, kat: null, katVonHand: false, katVonKi: false, nameVonKi: false, ki: null, name: "", caption: null, captionQuelle: null, textHinweis: "", fehler: "" };
   const zeichne = () => {
     let inhalt = "";
     if (e.phase === 1) inhalt = `<form class="d-teil edit" id="ein-form">
-        <label for="e-link">Link (TikTok, Instagram, Google Maps …)</label><input id="e-link" value="${esc(e.link)}" placeholder="https://…" inputmode="url" autocomplete="off">
+        <label for="e-link">Link (TikTok, Instagram, Google Maps …)</label><div class="reihe" style="gap:8px;flex-wrap:nowrap"><input id="e-link" value="${esc(e.link)}" placeholder="https://…" inputmode="url" autocomplete="off" style="flex:1"><button class="knopf klein" type="button" id="e-einfuegen">Einfügen</button></div>
         <label for="e-zeile">Was und wo? Eine Zeile reicht</label><input id="e-zeile" value="${esc(e.zeile)}" placeholder="z. B. Strandbar mit Schaukel, Koh Samui" autocomplete="off">
         <label for="e-ziel">Gehört zu</label><select id="e-ziel">${REIHE.map((r, i) => `<option value="${r.id}" ${r.id === e.region ? "selected" : ""}>${i + 1}. ${esc(r.name)}</option>`).join("")}</select>
         <label class="reihe" style="gap:8px"><input type="checkbox" id="e-event" ${e.istEvent ? "checked" : ""} style="width:auto"> Das ist ein Event mit Datum (Festival, Markt, Party)</label>
         <input id="e-datum" type="date" value="${esc(e.datum)}" ${e.istEvent ? "" : "hidden"}>
         ${e.fehler ? `<p class="hinweis" style="border-color:var(--nein);color:var(--nein)">${esc(e.fehler)}</p>` : ""}
         <div class="reihe"><button class="knopf voll" type="submit">Weiter</button></div>
-        <p class="hinweis">Instagram gibt den Inhalt eines Beitrags nicht heraus, TikTok nur die Bildunterschrift. Deshalb zählt deine Zeile: Sie macht aus dem Link einen Ort.</p></form>`;
+        <p class="hinweis">Am genauesten: in Google Maps auf „Teilen“ tippen und den Link hier einfügen, dann steht der Ort sofort fest. Bei TikTok und Instagram zählt deine Zeile: Sie macht aus dem Link einen Ort.</p></form>`;
     if (e.phase === 2) inhalt = `<div class="d-teil"><p class="leer">Schaue nach …</p></div>`;
     if (e.phase === 3) {
       const r = REG[e.region];
       inhalt = `<div class="d-teil edit">
         <div class="vorschlag-box"><h3>Ich glaube, das ist:</h3>
           <label for="v-name">Name</label><input id="v-name" value="${esc(e.name)}" autocomplete="off">
-          <span class="herkunft"><span class="marke beitrag"></span>aus deiner Zeile${e.caption ? " und der TikTok-Bildunterschrift" : ""}</span>
+          <span class="herkunft"><span class="marke ${e.nameVonKi ? "auto" : "beitrag"}"></span>${e.nameVonKi ? "KI-Vorschlag aus dem Beitrag, bitte prüfen" : "aus deiner Zeile" + (e.caption ? ` und dem ${esc(e.captionQuelle || "Beitrags")}-Text` : "")}</span>
           <label>Kategorie</label><div class="wahl">${DATEN.kategorien.map((k) => `<button type="button" data-kat="${k.id}" aria-pressed="${k.id === e.kat}">${svg(k.id)}${esc(k.name)}</button>`).join("")}</div>
-          <span class="herkunft"><span class="marke ${e.katVonHand ? "hand" : "auto"}"></span>${e.kat ? (e.katVonHand ? "von dir gewählt" : "geraten aus dem Text, bitte prüfen") : "keine Idee, bitte wählen"}</span>
+          <span class="herkunft"><span class="marke ${e.katVonHand ? "hand" : "auto"}"></span>${e.kat ? (e.katVonHand ? "von dir gewählt" : e.katVonKi ? "KI-Vorschlag, bitte prüfen" : "geraten aus dem Text, bitte prüfen") : "keine Idee, bitte wählen"}</span>
           <label>Wo genau? (Suche rund um ${esc(r.name)})</label>
-          ${e.kandidaten.length ? `<div class="karte">${e.kandidaten.map((k, i) => `<button class="eintrag" type="button" data-k="${i}" ${e.gewaehlt === i ? 'style="background:color-mix(in srgb, var(--ja) 14%, transparent)"' : ""}><span class="ikon ${e.gewaehlt === i ? "fix" : "vorschlag"}">${svg("sehenswert")}</span><span class="eintrag-name">${esc(k.name)}<span class="eintrag-sub">${esc(k.voll)} · ${kmText(km(k, r.hotel))} vom Hotel</span></span><span>${e.gewaehlt === i ? "✓" : ""}</span></button>`).join("")}</div>` : `<p class="leer">Nichts Passendes gefunden. Du kannst den Punkt gleich auf der Karte antippen.</p>`}
+          ${e.kandidaten.length ? `<div class="karte">${e.kandidaten.map((k, i) => `<button class="eintrag" type="button" data-k="${i}" ${e.gewaehlt === i ? 'style="background:color-mix(in srgb, var(--ja) 14%, transparent)"' : ""}><span class="ikon ${e.gewaehlt === i ? "fix" : "vorschlag"}">${svg("sehenswert")}</span><span class="eintrag-name">${esc(k.name)}<span class="eintrag-sub">${esc(k.voll)} · ${kmText(km(k, r.hotel))} vom Hotel</span></span><span>${e.gewaehlt === i ? "✓" : ""}</span></button>`).join("")}</div>` : `<p class="leer">Nichts Passendes gefunden. Du kannst den Punkt gleich auf der Karte antippen.</p>${e.fehlerHinweis ? `<p class="hinweis">${esc(e.fehlerHinweis)}</p>` : ""}`}
+          <div class="reihe" style="gap:8px;flex-wrap:nowrap"><input id="v-suche" placeholder="Anders suchen, z. B. Name des Lokals" autocomplete="off" style="flex:1"><button class="knopf klein" type="button" id="v-suchen">Suchen</button></div>
         </div>
-        ${e.caption ? `<p class="hinweis">TikTok sagt: „${esc(e.caption.slice(0, 160))}“</p>` : ""}
+        ${e.caption ? `<p class="hinweis">${esc(e.captionQuelle || "Der Beitrag")} sagt: „${esc(e.caption.slice(0, 160))}“</p>` : ""}
+        ${e.textHinweis ? `<p class="hinweis" style="border-color:var(--nein);color:var(--nein)">${esc(e.textHinweis)}</p>` : ""}
         <div class="reihe"><button class="knopf voll" id="v-ok">${e.gewaehlt != null ? "So eintragen" : "Eintragen, Punkt auf der Karte tippen"}</button><button class="knopf" id="v-spaeter">Später klären</button><button class="knopf klein" id="v-zurueck">zurück</button></div>
         <p class="hinweis">Landet zuerst nur bei dir. Teilen oder abstimmen kannst du danach.</p></div>`;
     }
-    const d = oeffnen(`<div class="d-kopf"><span class="ikon privat">${svg("tipp")}</span><div><h2 class="titel" style="font-size:20px">Beitrag einwerfen</h2></div><button class="zu" aria-label="Schließen">&times;</button></div>${inhalt}`);
+    const d = oeffnen(`<div class="d-kopf"><span class="ikon privat">${svg("tipp")}</span><div><h2 class="titel" style="font-size:20px">Hinzufügen</h2></div><button class="zu" aria-label="Schließen">&times;</button></div>${inhalt}`);
     if (e.phase === 1) {
       $("#e-event").onchange = (ev) => { $("#e-datum").hidden = !ev.target.checked; };
+      $("#e-einfuegen").onclick = async () => {
+        try {
+          const t = await navigator.clipboard.readText();
+          const l = linkAusText(t);
+          if (!l) return toast("In der Zwischenablage ist kein Link");
+          $("#e-link").value = l;
+          const rest = t.replace(l, "").replace(/\s+/g, " ").trim();
+          if (rest && !$("#e-zeile").value) $("#e-zeile").value = rest.slice(0, 120);
+        } catch { toast("Einfügen geht hier nicht, bitte lange ins Feld tippen"); }
+      };
       $("#ein-form").onsubmit = async (ev) => {
         ev.preventDefault();
-        e.link = $("#e-link").value.trim(); e.zeile = $("#e-zeile").value.trim(); e.region = $("#e-ziel").value; e.istEvent = $("#e-event").checked; e.datum = $("#e-datum").value;
+        e.link = linkAusText($("#e-link").value) || $("#e-link").value.trim(); e.zeile = $("#e-zeile").value.trim(); e.region = $("#e-ziel").value; e.istEvent = $("#e-event").checked; e.datum = $("#e-datum").value;
         if (!e.zeile && !e.link) { e.fehler = "Ein Link oder eine Zeile reicht, am besten beides."; return zeichne(); }
         if (e.link && !/^https?:\/\//.test(e.link)) { e.fehler = "Der Link sollte mit https:// beginnen."; return zeichne(); }
         e.fehler = ""; e.phase = 2; zeichne();
-        e.caption = await tiktokText(e.link);
-        const text = [e.zeile, e.caption].filter(Boolean).join(" · ");
-        e.kat = kategorieRaten(text); e.katVonHand = false;
-        e.name = (e.zeile.split(/[,–\-|]/)[0] || e.caption?.split(/[#\n.!]/)[0] || "Neuer Fund").trim().slice(0, 60);
+        const srv = e.link || e.zeile ? await einlesenServer(e.link, e.zeile, REG[e.region]?.name) : null;
+        const echterLink = srv?.url || e.link;
+        e.caption = srv?.text || (srv ? null : await tiktokText(e.link));
+        e.captionQuelle = srv?.quelle || (e.caption ? "TikTok" : null);
+        e.textHinweis = srv?.hinweis || "";
+        e.ki = srv?.ki?.name || srv?.ki?.kategorie ? srv.ki : null;
+        const maps = mapsOrt(echterLink);
+        const text = [e.zeile, maps?.name, e.caption].filter(Boolean).join(" · ");
+        e.kat = e.ki?.kategorie || kategorieRaten(text); e.katVonHand = false; e.katVonKi = !!e.ki?.kategorie;
+        e.nameVonKi = !maps?.name && !!e.ki?.name;
+        e.name = (maps?.name || e.ki?.name || e.zeile.split(/[,–\-|]/)[0] || e.caption?.split(/[#\n.!]/)[0] || "Neuer Fund").trim().slice(0, 60);
+        if (!e.zeile && e.ki?.beschreibung) e.zeile = e.ki.beschreibung;
+        if (maps?.lat != null) {
+          const naechstes = REIHE.filter((z) => z.hotel?.lat != null).sort((a, b) => km(maps, a.hotel) - km(maps, b.hotel))[0];
+          if (naechstes && km(maps, naechstes.hotel) < 150) e.region = naechstes.id;
+        }
         const r = REG[e.region];
-        try {
-          const qs = [e.zeile, e.name + " " + r.name, e.name].filter(Boolean);
-          e.kandidaten = [];
-          for (const q of qs) { e.kandidaten = await ortSuchen(q, r.hotel, true); if (e.kandidaten.length) break; }
-        } catch { e.kandidaten = []; }
+        e.kandidaten = []; e.fehlerHinweis = "";
+        if (maps?.lat != null) {
+          e.kandidaten = [{ name: maps.name || e.name, voll: "genau der Punkt aus dem Google-Maps-Link", lat: maps.lat, lng: maps.lng }];
+        } else {
+          try {
+            const qs = [e.ki?.suchbegriff, e.zeile, maps?.name && maps.name + " " + r.name, e.name + " " + r.name, e.name].filter(Boolean);
+            for (const q of qs) { e.kandidaten = await ortSuchen(q, r.hotel, true); if (e.kandidaten.length) break; }
+          } catch { e.kandidaten = []; }
+        }
+        if (!e.kandidaten.length && istKurzlink(echterLink)) e.fehlerHinweis = "Kurzlinks (maps.app.goo.gl) kann die App noch nicht auflösen. Öffne ihn kurz im Browser und kopiere die lange Adresse, oder such unten nach dem Namen.";
         e.gewaehlt = e.kandidaten.length === 1 ? 0 : null;
         e.phase = 3; zeichne();
       };
@@ -940,6 +1257,14 @@ function einwerfen() {
       d.querySelectorAll("[data-kat]").forEach((b) => (b.onclick = () => { e.name = $("#v-name").value; e.kat = b.dataset.kat; e.katVonHand = true; zeichne(); }));
       d.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { e.name = $("#v-name").value; e.gewaehlt = +b.dataset.k; zeichne(); }));
       $("#v-zurueck").onclick = () => { e.name = $("#v-name").value; e.phase = 1; zeichne(); };
+      const nochmal = async () => {
+        const q = $("#v-suche").value.trim(); if (!q) return;
+        e.name = $("#v-name").value; $("#v-suchen").textContent = "…";
+        e.kandidaten = await ortSuchen(q, REG[e.region].hotel, false);
+        e.gewaehlt = e.kandidaten.length === 1 ? 0 : null; e.fehlerHinweis = ""; zeichne();
+      };
+      $("#v-suchen").onclick = nochmal;
+      $("#v-suche").onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); nochmal(); } };
       const anlegen = (stufe) => {
         const k = e.gewaehlt != null ? e.kandidaten[e.gewaehlt] : null;
         const hb = { quelle: "beitrag", von: ich.id };
@@ -947,7 +1272,7 @@ function einwerfen() {
           region: e.region, art: e.istEvent ? "event" : "ort", name: $("#v-name").value.trim() || e.name, beschreibung: e.zeile, kategorie: e.kat,
           quelle_url: /^https:\/\//.test(e.link) ? e.link : null, stufe, lat: k?.lat ?? null, lng: k?.lng ?? null,
           termin: e.istEvent && e.datum ? { datum: e.datum, zeit: null } : null,
-          herkunft: { name: hb, beschreibung: hb, kategorie: e.katVonHand ? { quelle: "hand", von: ich.id } : { quelle: "auto", bestaetigt: e.kat ? ich.id : undefined }, ort: k ? { quelle: "auto", bestaetigt: ich.id } : { quelle: "auto" } },
+          herkunft: { name: e.nameVonKi ? { quelle: "assistent", bestaetigt: ich.id } : hb, beschreibung: hb, kategorie: e.katVonHand ? { quelle: "hand", von: ich.id } : { quelle: e.katVonKi ? "assistent" : "auto", bestaetigt: e.kat ? ich.id : undefined }, ort: k ? { quelle: "auto", bestaetigt: ich.id } : { quelle: "auto" } },
         };
       };
       $("#v-ok").onclick = () => {
@@ -977,8 +1302,10 @@ function suche() {
     const tipps = welt.pinnwand.filter((x) => x.reise === reise.id && (x.titel + " " + x.text).toLowerCase().includes(t));
     $("#such-erg").innerHTML = (treffer.length ? `<div class="karte">${treffer.map((s) => zeile(s)).join("")}</div>` : "")
       + tipps.map((x) => `<article class="karte notiz"><b>${esc(x.titel)}</b><span>${esc(x.text)}</span></article>`).join("")
-      + (!treffer.length && !tipps.length ? `<p class="leer">Nichts gefunden.</p>` : "");
+      + (!treffer.length && !tipps.length ? `<p class="leer">Noch nichts davon auf der Karte.</p>` : "")
+      + `<button class="knopf voll" id="such-neu" style="margin-top:12px">+ „${esc(q.value.trim())}“ als neuen Ort suchen</button>`;
     binden($("#such-erg"));
+    $("#such-neu").onclick = () => { const z = q.value.trim(); $("#detail").close(); einwerfen({ zeile: z }); };
   };
   q.oninput = run; run(); q.focus();
 }
@@ -990,10 +1317,10 @@ function reiseDialog() {
       const z = welt.ziele.filter((x) => x.reise === r.id).sort((a, b) => a.hotel.von.localeCompare(b.hotel.von));
       return `<button class="eintrag" data-reise="${r.id}"><span class="ikon ${r === reise ? "fix" : "vorschlag"}">${svg("hotel")}</span><span class="eintrag-name">${esc(r.titel)}<span class="eintrag-sub">${z.length ? `${z.length} Ziele · ${kurz(tagAus(z[0].hotel.von))}–${kurz(tagAus(z[z.length - 1].hotel.bis))}` : "noch keine Ziele"} · ${r.mitglieder.length} Personen</span></span><span>${r === reise ? "✓" : ""}</span></button>`;
     }).join("")}</div>` : `<p class="leer">Noch keine Reise.</p>`}</div>
-    <form class="d-teil edit" id="reise-neu"><label for="r-titel">Neue Reise</label><div class="reihe" style="flex-wrap:nowrap"><input id="r-titel" placeholder="z. B. Thailand 2026" autocomplete="off"><button class="knopf voll" type="submit">Anlegen</button></div>
-      <span class="hinweis">Du planst sie, die anderen lädst du danach unter Gruppe → Leute ein.</span></form>`);
+    ${CLOUD ? "" : `<form class="d-teil edit" id="reise-neu"><label for="r-titel">Neue Reise</label><div class="reihe" style="flex-wrap:nowrap"><input id="r-titel" placeholder="z. B. Thailand 2026" autocomplete="off"><button class="knopf voll" type="submit">Anlegen</button></div>
+      <span class="hinweis">Du planst sie, die anderen lädst du danach unter Gruppe → Leute ein.</span></form>`}`);
   d.querySelectorAll("[data-reise]").forEach((b) => (b.onclick = () => { reiseWechseln(welt.reisen.find((r) => r.id === b.dataset.reise)); d.close(); }));
-  $("#reise-neu").onsubmit = (e) => {
+  if ($("#reise-neu")) $("#reise-neu").onsubmit = (e) => {
     e.preventDefault(); const titel = $("#r-titel").value.trim(); if (!titel) return;
     const r = { id: neueId("reise"), titel, mitglieder: [{ person: ich.id, rolle: "planer" }] };
     welt.reisen.push(r); welt.checkliste[r.id] = { punkte: DATEN.checkliste.punkte.map((c) => ({ ...c })), erledigt: {} }; sichern();
@@ -1078,7 +1405,7 @@ function personWaehlen() {
     ${MODUS === "vorschau" ? `<p>Vorschau. In echt hat jeder einen eigenen Link und landet direkt bei sich. Hier: wer bist du?</p>
     <div class="chips">${welt.personen.map((p) => `<button class="chip" data-p="${p.id}">${av(p.id)} ${esc(p.name)}</button>`).join("")}</div>`
     : `<p>Öffne bitte deinen persönlichen Link aus dem Familienchat. Er kennt dich, ein Passwort gibt es nicht.</p>`}</div>`;
-  w.querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => { ich = P(b.dataset.p); speicher.schreiben("ich", ich.id); reise = null; w.hidden = true; nachIch(); }));
+  w.querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => { ich = P(b.dataset.p); speicher.schreiben(ICH_KEY, ich.id); reise = null; w.hidden = true; nachIch(); }));
 }
 function willkommen() {
   const w = $("#willkommen"); w.hidden = false;
@@ -1113,18 +1440,44 @@ function start() {
   auswahl = aktuelleRegion()?.id || null;
   if (!gestartet) { gestartet = true; ebenenZeichnen(); karteStart(); }
   alles(); zielen(false);
-  const tiefe = decodeURIComponent(location.hash.slice(1)).split("~").find((t) => t.startsWith("s-"));
+  const tiefe = new URL(location.href).searchParams.get("entry") || decodeURIComponent(location.hash.slice(1)).split("~").find((t) => t.startsWith("s-"));
   if (tiefe && eintrag(tiefe) && sichtbarFuerMich(eintrag(tiefe))) detail(tiefe);
+  geteiltAnnehmen();
+}
+/* Geteilt aus einer anderen App: Android-Teilen-Menü, iPhone-Kurzbefehl oder Link mit ?teilen=… */
+function geteiltAnnehmen() {
+  const u = new URL(location.href);
+  const roh = ["teilen", "url", "text", "title"].map((k) => u.searchParams.get(k)).filter(Boolean);
+  if (!roh.length) return;
+  for (const k of ["teilen", "url", "text", "title"]) u.searchParams.delete(k);
+  history.replaceState(null, "", u.pathname + u.search + u.hash);
+  const alles = roh.join(" ");
+  const link = linkAusText(alles);
+  const zeile = alles.replace(link || "", "").replace(/\s+/g, " ").trim().slice(0, 120);
+  zeigen("karte"); einwerfen({ link: link || "", zeile });
 }
 function nachIch() { if (!speicher.lesen("vorlieben:" + ich.id, null)) willkommen(); else start(); }
 function ichFinden() {
-  const h = decodeURIComponent(location.hash.slice(1)).split("~")[0];
+  const h = CLOUD ? cloudToken : decodeURIComponent(location.hash.slice(1)).split("~")[0];
   const p = welt.personen.find((x) => x.token && x.token === h);
-  if (p) { speicher.schreiben("ich", p.id); return p; }
-  return P(speicher.lesen("ich", null)) || null;
+  if (p) { speicher.schreiben(ICH_KEY, p.id); return p; }
+  return P(speicher.lesen(ICH_KEY, null)) || null;
 }
-ich = ichFinden();
-if (!ich) personWaehlen(); else nachIch();
+async function boot() {
+  if (CLOUD) {
+    try {
+      if (!(await cloudStart())) { personWaehlen(); return; }
+    } catch (e) {
+      console.error(e);
+      const offlineIch = P(speicher.lesen(ICH_KEY, null));
+      if (offlineIch) { ich = offlineIch; toast("Offline · letzter gespeicherter Stand"); nachIch(); return; }
+      personWaehlen(); toast(e.message || "Online-Verbindung fehlgeschlagen"); return;
+    }
+  }
+  ich = ichFinden();
+  if (!ich) personWaehlen(); else nachIch();
+}
+boot();
 
 const offlineZeigen = () => ($("#offline").hidden = navigator.onLine);
 addEventListener("online", offlineZeigen); addEventListener("offline", offlineZeigen); offlineZeigen();
