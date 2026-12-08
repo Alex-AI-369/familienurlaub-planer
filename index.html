@@ -140,6 +140,11 @@ h3.abschnitt { margin: 0 0 10px; font-size: 20px; font-weight: 800; display: fle
 .leer { color: var(--tinte-2); margin: 0; }
 .hinweis { font-size: 13.5px; color: var(--tinte-2); margin: 0; }
 a.zeile { color: inherit; text-decoration: none; }
+.umrechnung { color: var(--tinte-2); font-weight: 600; white-space: nowrap; }
+.rechner { display: grid; gap: 10px; }
+.rechner-felder { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: end; }
+.rechner-felder .eingabe { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rechner-pfeil { font-size: 20px; color: var(--tinte-2); padding-bottom: 12px; }
 .infos { display: grid; gap: 5px; font-size: 14.5px; line-height: 1.35; }
 .infos a { color: var(--plan); text-decoration: underline; text-underline-offset: 2px; }
 .fehlt { color: var(--akzent); font-weight: 700; }
@@ -298,7 +303,7 @@ dialog.blatt[open] { animation: hoch .22s ease-out; }
 <script>
 const DATEN = {"_hinweis":"Einzige Datenquelle. index.html wird daraus gebaut (tools/bauen.py), nie von Hand bearbeiten. ALLES mit platzhalter=true ist erfunden: Die Platzhalter-Ziele liegen absichtlich in Österreich, damit sie niemand für die echte Reise hält.","reise":{"titel":"Familienurlaub","platzhalter":true},"kategorien":[{"id":"essen","name":"Essen"},{"id":"nightlife","name":"Nightlife"},{"id":"tempel","name":"Tempel"},{"id":"sehenswert","name":"Sehenswürdigkeiten"},{"id":"erleben","name":"Erleben"},{"id":"wellness","name":"Massage & Wellness"},{"id":"shopping","name":"Shopping & Märkte"},{"id":"praktisch","name":"Praktisch"}],"personen":[{"id":"pa","name":"Person A","token":null,"platzhalter":true},{"id":"pb","name":"Person B","token":null,"platzhalter":true},{"id":"pc","name":"Person C","token":null,"platzhalter":true},{"id":"pd","name":"Person D","token":null,"platzhalter":true}],"regionen":[{"id":"r1","name":"Ziel 1","lat":48.2082,"lng":16.3738,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.2005,"lng":16.369,"von":"2026-10-12","bis":"2026-10-16"},"platzhalter":true},{"id":"r2","name":"Ziel 2","lat":48.3069,"lng":14.2858,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.303,"lng":14.29,"von":"2026-10-16","bis":"2026-10-20"},"platzhalter":true},{"id":"r3","name":"Ziel 3","lat":47.8095,"lng":13.055,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.805,"lng":13.042,"von":"2026-10-20","bis":"2026-10-25"},"platzhalter":true},{"id":"r4","name":"Ziel 4","lat":47.2692,"lng":11.4041,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.265,"lng":11.395,"von":"2026-10-25","bis":"2026-10-29"},"platzhalter":true},{"id":"r5","name":"Ziel 5","lat":47.0707,"lng":15.4395,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.067,"lng":15.43,"von":"2026-10-29","bis":"2026-11-02"},"platzhalter":true}],"spots":[{"id":"s-b01","region":"r1","kategorie":"essen","name":"Beispiel: Nudelstand","beschreibung":"Platzhalter. Ein Fixpunkt: von der Familie abgestimmt, mit Termin.","stufe":"fix","termin":{"datum":"2026-10-13","zeit":"19:00"},"quelle_url":null,"von":"pa","lat":48.21,"lng":16.378,"stimmen":{"pa":"ja","pb":"ja","pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b02","region":"r1","kategorie":"tempel","name":"Beispiel: Tempel am Hang","beschreibung":"Platzhalter. Eine Idee zur Abstimmung. Kategorie und Ort hat die Automatik vorgeschlagen, deshalb gestrichelt.","stufe":"idee","termin":null,"quelle_url":null,"von":"pb","lat":48.215,"lng":16.36,"stimmen":{"pb":"ja","pc":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pb"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b03","region":"r1","kategorie":"praktisch","name":"Beispiel: Rollerverleih","beschreibung":"Platzhalter. Person A fragt nur Person C: machen wir das zu zweit?","stufe":"idee","termin":null,"quelle_url":null,"von":"pa","lat":48.196,"lng":16.382,"stimmen":{"pa":"ja"},"herkunft":{"name":{"quelle":"hand","von":"pa"},"beschreibung":{"quelle":"hand","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":["pa","pc"]},{"id":"s-b04","region":"r2","kategorie":"nightlife","name":"Beispiel: Bar am Wasser","beschreibung":"Platzhalter. Nur für Person A: selbst auf Instagram gesehen, nicht abgestimmt.","stufe":"privat","termin":null,"quelle_url":null,"von":"pa","lat":48.31,"lng":14.295,"stimmen":{},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b05","region":"r3","kategorie":"sehenswert","name":"Beispiel: Aussichtspunkt","beschreibung":"Platzhalter.","stufe":"fix","termin":{"datum":"2026-10-22","zeit":null},"quelle_url":null,"von":"pd","lat":47.795,"lng":13.047,"stimmen":{"pa":"ja","pb":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b06","region":"r3","kategorie":"essen","name":"Beispiel: Markt am Abend","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pc","lat":47.8,"lng":13.04,"stimmen":{"pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pc"},"beschreibung":{"quelle":"beitrag","von":"pc"},"kategorie":{"quelle":"hand","von":"pc"},"ort":{"quelle":"hand","von":"pc"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b07","region":"r4","kategorie":"sehenswert","name":"Beispiel: Wasserfall","beschreibung":"Platzhalter. Ein Beitrag, bei dem die Automatik nur rät: wartet auf Bestätigung.","stufe":"vorschlag","termin":null,"quelle_url":null,"von":"pb","lat":47.28,"lng":11.42,"stimmen":{},"herkunft":{"name":{"quelle":"auto"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b08","region":"r5","kategorie":"nightlife","name":"Beispiel: Rooftop-Bar","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pd","lat":47.073,"lng":15.442,"stimmen":{"pd":"ja","pa":"ja","pb":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":"alle"}],"pinnwand":[{"id":"t-b01","titel":"Beispiel: Was man im Supermarkt kaufen muss","text":"Platzhalter. So landet ein Tipp ohne festen Ort hier, zum Beispiel die Snack-Liste aus einem TikTok.","von":"pc","region":null,"quelle_url":null,"herkunft":{"titel":{"quelle":"beitrag","von":"pc"},"text":{"quelle":"beitrag","von":"pc"}},"platzhalter":true}],"checkliste":{"punkte":[{"id":"c-pass","text":"Reisepass gültig","hinweis":"Nötige Restlaufzeit je Land prüfen [ungeprüft]"},{"id":"c-einreise","text":"Einreise / Visum geklärt","hinweis":"Regeln je Ziel-Land prüfen [ungeprüft]"},{"id":"c-fuehrerschein","text":"Internationaler Führerschein","hinweis":"Nur wer Roller oder Auto fahren will"},{"id":"c-versicherung","text":"Reiseversicherung","hinweis":null},{"id":"c-karte","text":"Bankkarte fürs Ausland freigeschaltet","hinweis":null}],"erledigt":{"c-pass":["pa","pb"],"c-versicherung":["pa"]}},"entdecken":[{"id":"t-b01","ziel":"r1","name":"Beispiel-Tipp: Rooftop mit Aussicht","gegend":"Platzhalter","kategorie":"nightlife","tags":["abends","schick","sonnenuntergang"],"preis":"€€€","kurz":"Platzhalter. So sieht ein recherchierter Tipp aus.","warum":"Platzhalter: viral wegen der Aussicht","quellen":["https://example.org/platzhalter"],"lat":48.2065,"lng":16.373,"maps_suche":null,"ab18":false,"geprueft":"beides"},{"id":"t-b02","ziel":"r1","name":"Beispiel-Tipp: Thai-Massage","gegend":"Platzhalter","kategorie":"wellness","tags":["drinnen","guenstig","ruhig"],"preis":"€","kurz":"Platzhalter für eine seriöse Massage.","warum":"Platzhalter: oft empfohlen","quellen":["https://example.org/platzhalter"],"lat":48.1965,"lng":16.376,"maps_suche":null,"ab18":false,"geprueft":"karte"},{"id":"t-b03","ziel":"r1","name":"Beispiel-Tipp: Kochkurs","gegend":"Platzhalter","kategorie":"erleben","tags":["drinnen","familie","viral"],"preis":"€€","kurz":"Platzhalter für eine Aktivität bei Regen.","warum":"Platzhalter: Geheimtipp","quellen":["https://example.org/platzhalter"],"lat":null,"lng":null,"maps_suche":null,"ab18":false,"geprueft":"quelle"}]};
 const CLOUD = {"url":"https://rcgzzrwxodkfujsikxow.supabase.co","publishableKey":"sb_publishable_aaozgATu50NvdnfMuSP3Nw_-xlEwmJR","kurzbefehl":""};
-const VERSION = "a409c190ce";
+const VERSION = "4cd5d8ef0c";
 const MODUS = "familie"; // "vorschau": Personenwechsel ohne Link erlaubt; "familie": nur per persönlichem Link
 
 /* ---------- Grundlagen ---------- */
@@ -863,6 +868,7 @@ function ichZeichnen() {
     <button class="plus-karte" id="a-plus"><span class="rund">＋</span><span><b>Hinzufügen</b><span>Link aus TikTok, Instagram oder Maps – oder einfach schreiben, was und wo</span></span></button>
     ${nl.length ? `<section><h3 class="abschnitt">Neu <span class="pill neu">${nl.length}</span></h3><p class="hinweis" style="margin:-4px 0 10px">Kurz antippen und prüfen, dann ist es auf der Karte.</p><div class="liste">${nl.map((s) => zeileHtml(s)).join("")}</div></section>` : ""}
     ${teilenKarte()}
+    ${rechnerHtml()}
     <section><h3 class="abschnitt">Meine Liste</h3>${meineListe.length ? `<div class="liste">${meineListe.map((s) => zeileHtml(s)).join("")}</div>` : `<p class="leer">Was du mit ❤️ markierst oder nur für dich speicherst, steht hier.</p>`}</section>
     <section><h3 class="abschnitt">Vor der Reise</h3>${checkHtml()}</section>
     ${istPlaner() ? familieHtml() + watcherHtml() : ""}
@@ -872,6 +878,7 @@ function ichZeichnen() {
   $("#a-plus").onclick = () => einwerfen();
   $("#teilen-einrichten")?.addEventListener("click", () => teilenEinrichten());
   checkBinden();
+  rechnerBinden();
   $$("[data-link]", $("#ich")).forEach((b) => (b.onclick = () => linkBlatt(b.dataset.link)));
   $("#wechsel")?.addEventListener("click", () => personWaehlen());
   $("#zuruecksetzen")?.addEventListener("click", (ev) => {
@@ -879,6 +886,31 @@ function ichZeichnen() {
     if (b.dataset.sicher) { speicher.weg(WELT_KEY); welt = saat(); sichern(); reise = null; neuLaden(); alles(); zielen(false); toast("Vorschau zurückgesetzt"); return; }
     b.dataset.sicher = "1"; b.textContent = "Wirklich alles zurücksetzen?";
   });
+}
+/* Geld umrechnen: Baht ↔ Euro. Tippen in ein Feld rechnet das andere. Letzter Betrag bleibt stehen. */
+let rechner = speicher.lesen("rechner", { thb: "500" });
+function rechnerHtml() {
+  const k = kurse?.werte?.THB;
+  const datum = kurse?.datum ? kurse.datum.slice(8, 10) + "." + kurse.datum.slice(5, 7) + "." : "";
+  return `<section class="box rechner"><b style="font-size:18px">💱 Geld umrechnen</b>
+    ${k ? `<div class="rechner-felder">
+        <label><span class="label">Baht ฿</span><input class="eingabe" id="r-thb" inputmode="decimal" autocomplete="off" value="${esc(rechner.thb || "")}"></label>
+        <span class="rechner-pfeil" aria-hidden="true">⇄</span>
+        <label><span class="label">Euro €</span><input class="eingabe" id="r-eur" inputmode="decimal" autocomplete="off"></label></div>
+      <div class="wahl" id="r-schnell">${[100, 500, 1000, 5000].map((b) => `<button type="button" data-b="${b}">${b.toLocaleString("de-DE")} ฿</button>`).join("")}</div>
+      <span class="hinweis">1 € = ${k.toLocaleString("de-DE", { maximumFractionDigits: 2 })} ฿ · Kurs vom ${datum} (${esc(kurse.quelle)}). Preise in Tipps und Hinweisen rechnet die App selbst um.</span>`
+      : `<span class="hinweis">Für den Kurs braucht die App einmal Netz. Danach geht es auch offline.</span>`}</section>`;
+}
+function rechnerBinden() {
+  const thb = $("#r-thb"), eur = $("#r-eur"), k = kurse?.werte?.THB;
+  if (!thb || !k) return;
+  const zahl = (s) => zahlLesen(String(s).replace(/\s/g, ""));
+  const ausThb = () => { const x = zahl(thb.value); eur.value = x >= 0 ? (x / k).toLocaleString("de-DE", { maximumFractionDigits: 2, minimumFractionDigits: 2 }) : ""; speicher.schreiben("rechner", (rechner = { thb: thb.value })); };
+  const ausEur = () => { const x = zahl(eur.value); thb.value = x >= 0 ? Math.round(x * k).toLocaleString("de-DE") : ""; speicher.schreiben("rechner", (rechner = { thb: thb.value })); };
+  thb.oninput = ausThb; eur.oninput = ausEur;
+  thb.onfocus = eur.onfocus = (e) => e.target.select();
+  $$("[data-b]", $("#r-schnell")).forEach((b) => (b.onclick = () => { thb.value = (+b.dataset.b).toLocaleString("de-DE"); ausThb(); }));
+  ausThb();
 }
 const istIphone = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
 function teilenKarte() {
@@ -997,10 +1029,32 @@ const APPS = [
 ];
 const appsTeil = () => `<section><h3 class="abschnitt">📱 Nützliche Apps</h3><div class="liste">${APPS.filter((a) => !a[4] || ab18An())
   .map(([em, n, t, u]) => `<a class="zeile" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span class="bildchen" style="font-size:22px">${em}</span><span><span class="z-name">${esc(n)}</span><span class="z-sub">${esc(t)}</span></span><span class="rechts">↗</span></a>`).join("")}</div></section>`;
+/* ---------- Geld: Kurse der EZB (Frankfurter, ohne Schlüssel), einmal am Tag, offline der letzte Stand ---------- */
+let kurse = speicher.lesen("kurse", null); // { werte: { THB, GBP, USD }, datum: "2026-12-07", quelle, geholt }
+async function kurseHolen() {
+  if (kurse && Date.now() - kurse.geholt < 12 * 3600e3) return;
+  const quellen = [
+    ["EZB", "https://api.frankfurter.dev/v1/latest?base=EUR&symbols=THB,GBP,USD", (j) => ({ werte: j.rates, datum: j.date })],
+    ["exchangerate-api", "https://open.er-api.com/v6/latest/EUR", (j) => ({ werte: { THB: j.rates.THB, GBP: j.rates.GBP, USD: j.rates.USD }, datum: new Date(j.time_last_update_unix * 1000).toISOString().slice(0, 10) })],
+  ];
+  for (const [quelle, url, lesen] of quellen) {
+    try {
+      const res = await fetch(url); if (!res.ok) continue;
+      const k = lesen(await res.json());
+      if (!(k.werte?.THB > 1)) continue;
+      kurse = { ...k, quelle, geholt: Date.now() };
+      speicher.schreiben("kurse", kurse);
+      if (gestartet) ichZeichnen();
+      return;
+    } catch { /* nächste Quelle */ }
+  }
+}
+// Text mit Preisen: „500 Baht (≈ 14 €)“. Ohne Kurs bleibt der Text, wie er ist.
+const mitEuro = (text) => preisTeile(text, kurse?.werte).map((x) => esc(x.text) + (x.um ? ` <span class="umrechnung">(${esc(x.um)})</span>` : "")).join("");
 function infoTeil(s) {
   const web = /^https?:\/\//.test(s.web || "") ? s.web : null;
   const z = [
-    s.hinweis && `<div>💡 ${esc(s.hinweis)}</div>`,
+    s.hinweis && `<div>💡 ${mitEuro(s.hinweis)}</div>`,
     s.zeiten && `<div>🕒 ${esc(zeitenText(s.zeiten))}</div>`,
     s.adresse && `<div>📍 ${esc(s.adresse)}</div>`,
     s.tel && `<div>📞 <a href="tel:${esc(s.tel.replace(/[^\d+]/g, ""))}">${esc(s.tel)}</a></div>`,
@@ -1028,7 +1082,7 @@ function detail(id, modus = null) {
     <div class="s-kopf"><h2>${esc(s.name)}</h2><button class="zu" aria-label="Schließen">✕</button></div>
     <div class="s-teil">
       <div class="info">${emoji(s.kategorie)} ${esc(katName(s.kategorie))}${r ? " · " + esc(r.name) : ""}${dist != null ? " · " + kmText(dist) + " vom Hotel" : ""}</div>
-      ${s.beschreibung ? `<p class="text">${esc(s.beschreibung)}</p>` : ""}
+      ${s.beschreibung ? `<p class="text">${mitEuro(s.beschreibung)}</p>` : ""}
       ${infoTeil(s)}
       <div class="satz">${av(s.von)} ${mein ? "Von dir" : "Von " + esc(P(s.von)?.name)}${maschine ? ` · <span class="ki">✨ teils KI-Vorschlag</span>` : ""}</div>
       ${s.stufe === "fix" ? `<div><span class="pill plan">📅 Im Plan · ${s.termin?.datum ? tagText(s.termin.datum) + (s.termin.zeit ? " · " + esc(s.termin.zeit) : "") : "noch ohne Tag"}</span></div>` : ""}
@@ -1237,6 +1291,57 @@ function mapsOrt(url) {
   return name ? { name, lat: null, lng: null } : null;
 }
 function istKurzlink(url) { return /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|vt\.tiktok\.com|vm\.tiktok\.com)\//.test(url || ""); }
+/* Preise im Text finden und umrechnen: „500 Baht“, „ab 8.000 THB“, „70 bis 100 THB“, „£15“, „$20“, „10 €“.
+   kurse = Einheiten je 1 € (EZB), z. B. { THB: 36.78, GBP: 0.84, USD: 1.09 }. Fremdwährung → €, Euro → Baht. */
+const WAEHRUNGEN = { "฿": "THB", baht: "THB", thb: "THB", bht: "THB", "£": "GBP", gbp: "GBP", pfund: "GBP",
+  "us$": "USD", $: "USD", usd: "USD", dollar: "USD", "€": "EUR", eur: "EUR", euro: "EUR" };
+const ZAHL = "\\d{1,3}(?:[.,']\\d{3})+(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?";
+const BIS = `(?:\\s?[-–]\\s?|\\s(?:bis|to)\\s)`;
+const PREIS_VOR = new RegExp(`(US\\$|[฿£$€]|\\b(?:THB|GBP|USD|EUR)\\b)\\s?(${ZAHL})(?:${BIS}(?:[฿£$€]\\s?)?(${ZAHL}))?`, "gi");
+const PREIS_NACH = new RegExp(`(?<![\\d.,])(${ZAHL})(?:${BIS}(${ZAHL}))?\\s?(US\\$|[฿£$€]|(?:baht|thb|bht|gbp|pfund|usd|dollars?|eur|euros?)(?![a-zäöü]))`, "gi");
+function zahlLesen(s) {
+  const t = String(s || "").trim().replace(/'/g, "");
+  const m = t.match(/^(\d{1,3}(?:[.,]\d{3})+)(?:([.,])(\d{1,2}))?$/);
+  if (m) return +(m[1].replace(/[.,]/g, "") + (m[3] ? "." + m[3] : ""));
+  return /^\d+(?:[.,]\d+)?$/.test(t) ? +t.replace(",", ".") : NaN;
+}
+function preiseFinden(text) {
+  const t = String(text || ""), funde = [];
+  for (const m of t.matchAll(PREIS_VOR)) funde.push({ start: m.index, ende: m.index + m[0].length, w: m[1], a: m[2], b: m[3] });
+  for (const m of t.matchAll(PREIS_NACH)) funde.push({ start: m.index, ende: m.index + m[0].length, w: m[3], a: m[1], b: m[2] });
+  funde.sort((x, y) => x.start - y.start);
+  const preise = [];
+  for (const f of funde) {
+    if (preise.length && f.start < preise[preise.length - 1].ende) continue;
+    const w = WAEHRUNGEN[f.w.toLowerCase()] || WAEHRUNGEN[f.w.toLowerCase().replace(/s$/, "")];
+    const betrag = zahlLesen(f.a), bis = f.b ? zahlLesen(f.b) : null;
+    if (!w || !(betrag >= 0)) continue;
+    preise.push({ start: f.start, ende: f.ende, waehrung: w, betrag, bis: bis >= 0 ? bis : null });
+  }
+  return preise;
+}
+function geldText(x, w) {
+  if (w === "EUR") return (x < 10 ? x.toFixed(1).replace(".", ",").replace(",0", "") : Math.round(x).toLocaleString("de-DE")) + " €";
+  return (x >= 100 ? Math.round(x / 10) * 10 : Math.round(x)).toLocaleString("de-DE") + " ฿";
+}
+function preisUmrechnen(p, kurse) {
+  if (!kurse) return null;
+  const zu = p.waehrung === "EUR" ? "THB" : "EUR";
+  const faktor = zu === "EUR" ? 1 / kurse[p.waehrung] : kurse.THB;
+  if (!(faktor > 0) || !isFinite(faktor)) return null;
+  const von = geldText(p.betrag * faktor, zu);
+  return "≈ " + (p.bis != null ? `${von.replace(/\s\S+$/, "")}–${geldText(p.bis * faktor, zu)}` : von);
+}
+// Text in Stücke teilen: jedes Stück endet mit einem Preis und trägt dessen Umrechnung (oder null).
+function preisTeile(text, kurse) {
+  const t = String(text || ""), teile = []; let pos = 0;
+  for (const p of preiseFinden(t)) {
+    const um = preisUmrechnen(p, kurse); if (!um) continue;
+    teile.push({ text: t.slice(pos, p.ende), um }); pos = p.ende;
+  }
+  teile.push({ text: t.slice(pos), um: null });
+  return teile;
+}
 /* @rein-ende */
 async function ortSuchenNominatim(q, nahe) {
   const u = new URL("https://nominatim.openstreetmap.org/search");
@@ -1400,8 +1505,8 @@ function tippBlatt(id) {
     <div class="s-teil">
       <div class="info">${emoji(t.kategorie)} ${esc(katName(t.kategorie))}${t.gegend ? " · " + esc(t.gegend) : ""}${r ? " · " + esc(r.name) : ""}${t.lat != null && r ? " · " + kmText(tippDist(t)) + " vom Hotel" : ""}${t.preis ? " · " + esc(t.preis) : ""}</div>
       ${t.art === "event" ? `<div><span class="pill plan">${esc(terminText(t))}</span></div>` : ""}
-      ${t.kurz ? `<p class="text">${esc(t.kurz)}</p>` : ""}
-      ${t.warum ? `<div class="satz"><span class="ki">✨ Warum</span> ${esc(t.warum)}</div>` : ""}
+      ${t.kurz ? `<p class="text">${mitEuro(t.kurz)}</p>` : ""}
+      ${t.warum ? `<div class="satz"><span class="ki">✨ Warum</span> ${mitEuro(t.warum)}</div>` : ""}
       ${(t.tags || []).length ? `<div class="merkmale">${t.tags.filter((m) => m !== "ab18").map((m) => `<span>${esc(merkmalName(m))}</span>`).join("")}${t.ab18 ? "<span>18+</span>" : ""}</div>` : ""}
       ${schon ? `<div class="box" style="background:var(--flaeche-2)"><b>Schon auf eurer Karte</b><button class="knopf klein" id="t-offen">Ansehen</button></div>`
         : `<div class="reihe voll">${t.ab18 ? `<button class="knopf akzent" data-merk="privat">🔒 Für mich merken</button>` : `<button class="knopf akzent" data-merk="idee">❤️ Merken für alle</button><button class="knopf" data-merk="privat">🔒 Nur für mich</button>`}</div>`}
@@ -1615,6 +1720,7 @@ function start() {
   auswahl = aktuelleRegion()?.id || null;
   if (!gestartet) { gestartet = true; karteStart(); }
   alles(); zielen(false);
+  kurseHolen();
   const tiefe = new URL(location.href).searchParams.get("entry");
   if (tiefe && eintrag(tiefe) && sichtbarFuerMich(eintrag(tiefe))) detail(tiefe);
   geteiltAnnehmen();
