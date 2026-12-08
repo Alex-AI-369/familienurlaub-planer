@@ -6,18 +6,19 @@
  *   runtime-> Leaflet (cdnjs) und die Supabase-Bibliothek (jsdelivr), ohne VERSION
  *   tiles  -> besuchte OpenStreetMap-Kacheln, höchstens TILE_LIMIT. Kein Vorab-Laden:
  *             die Nutzungsregeln verbieten Massenabruf.
- *   bilder -> Vorschaubilder der Beiträge aus dem Supabase-Speicher, höchstens BILD_LIMIT.
+ *   bilder -> Vorschaubilder der Beiträge aus dem Supabase-Speicher und Bilder der Entdecken-Tipps
+ *             (Wikimedia, Linkvorschauen anderer Seiten), nur angesehene, höchstens BILD_LIMIT.
  *
  * VERSION setzt tools/bauen.py aus dem Inhalt (Hash). Von Hand nicht anfassen.
  */
-const VERSION = "08ace952c6";
+const VERSION = "feb4722ddc";
 const SHELL = "fk-shell-" + VERSION;
 const FONTS = "fk-fonts-v1";
 const RUNTIME = "fk-runtime-v1";
 const TILES = "fk-tiles-v2";
 const TILE_LIMIT = 1500;
 const BILDER = "fk-bilder-v1";
-const BILD_LIMIT = 400;
+const BILD_LIMIT = 600;
 const KEEP = [SHELL, FONTS, RUNTIME, TILES, BILDER];
 const SHELL_URLS = ["./", "manifest.webmanifest", "icon.svg"];
 
@@ -36,7 +37,8 @@ self.addEventListener("activate", (e) => {
 const istFont = (u) => u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com";
 const istCdn = (u) => u.hostname === "cdnjs.cloudflare.com" || u.hostname === "cdn.jsdelivr.net";
 const istKachel = (u) => u.hostname === "tile.openstreetmap.org";
-const istBild = (u) => u.hostname.endsWith(".supabase.co") && u.pathname.startsWith("/storage/v1/object/public/vorschau/");
+const istBild = (u, req) => (u.hostname.endsWith(".supabase.co") && u.pathname.startsWith("/storage/v1/object/public/vorschau/"))
+  || (req.destination === "image" && u.origin !== self.location.origin);
 
 async function trimmen(name, limit) {
   const cache = await caches.open(name), keys = await cache.keys();
@@ -64,8 +66,8 @@ async function cacheZuerst(req, name, limit) {
   if (hit) return hit;
   const res = await fetch(req);
   if (res && (res.ok || res.type === "opaque")) {
-    await cache.put(req, res.clone());
-    if (limit) trimmen(name, limit);
+    // Speicher voll oder fremdes Bild nicht speicherbar: Bild trotzdem zeigen, nur nicht merken.
+    try { await cache.put(req, res.clone()); if (limit) trimmen(name, limit); } catch (err) { /* weiter ohne Cache */ }
   }
   return res;
 }
@@ -76,7 +78,7 @@ self.addEventListener("fetch", (e) => {
   if (istFont(u)) return e.respondWith(cacheZuerst(e.request, FONTS));
   if (istCdn(u)) return e.respondWith(cacheZuerst(e.request, RUNTIME));
   if (istKachel(u)) return e.respondWith(cacheZuerst(e.request, TILES, TILE_LIMIT));
-  if (istBild(u)) return e.respondWith(cacheZuerst(e.request, BILDER, BILD_LIMIT));
+  if (istBild(u, e.request)) return e.respondWith(cacheZuerst(e.request, BILDER, BILD_LIMIT));
   if (u.origin !== self.location.origin) return;
   if (e.request.mode === "navigate") return e.respondWith(netzZuerst(e.request));
   e.respondWith(cacheZuerst(e.request, SHELL));

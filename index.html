@@ -263,6 +263,52 @@ dialog.blatt[open] { animation: hoch .22s ease-out; }
   width: max-content; max-width: calc(100vw - 32px); text-align: center; }
 .offline { position: fixed; z-index: 2500; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 64px); transform: translateX(-50%); background: var(--tinte);
   color: var(--flaeche); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: 12.5px; }
+/* Bilder und Video im Blatt (08.12.2026) */
+.titelbild .abspielen { position: absolute; z-index: 2; left: 12px; bottom: 12px; min-height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 999px;
+  background: rgba(0, 0, 0, .66); color: #fff; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; gap: 8px;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.titelbild .abspielen small { font-size: 12px; font-weight: 600; opacity: .85; }
+.titelbild.ohne:has(.abspielen) { height: 140px; }
+.titelbild.spielt { height: auto; aspect-ratio: 16 / 9; background: #000; }
+.titelbild.spielt.hoch { aspect-ratio: auto; height: min(72vh, 640px); }
+.titelbild iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.bildnachweis { margin: 4px var(--rand) 0; font-size: 11px; line-height: 1.3; color: var(--tinte-2); text-align: right; overflow-wrap: anywhere; }
+.bildnachweis a { color: inherit; text-decoration: none; }
+
+/* Feinschliff nach Apples Gestaltungsregeln (Prüfung 08.12.2026): Tippflächen mindestens 44 pt, sichtbare Rückmeldung
+   beim Antippen, Ränder 16 pt, Kontrast der Bedienelemente mindestens 3:1, Kopf im Blatt bleibt sichtbar. */
+:root { --rand: 16px; --rand-ui: #8a8a8e; }
+.knopf.klein, .wahl button, .chip, .setzen-hinweis button, .wer button { min-height: 44px; }
+.chip { padding: 0 14px; }
+.wahl button { display: inline-flex; align-items: center; justify-content: center; }
+.zu, .haken, .griff { position: relative; }
+.zu::after, .haken::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+.griff::after { content: ""; position: absolute; inset: -14px -80px; }
+.griff, .s-kopf { touch-action: none; }
+.tag-event { min-height: 44px; display: flex; align-items: center; }
+.pin-feld { display: grid; place-items: center; }
+.infos a, .quelle a { display: inline-block; padding-block: 10px; margin-block: -10px; }
+.knopf, .chip, .wahl button, .plus, .kachel, .zu, .haken, .zielpille, .suchpille, .wer button, .reiter button { transition: transform .1s ease-out; }
+.knopf:active, .chip:active, .wahl button:active, .plus:active, .kachel:active, .zu:active, .haken:active, .zielpille:active, .suchpille:active,
+  .wer button:active, .reiter button:active, .abspielen:active { transform: scale(.96); }
+.zeile:active, .hotel-kopf:active, .tag-event:active { background: var(--flaeche-2); }
+.haken:not([aria-pressed="true"]), .eingabe, .wahl button:not([aria-pressed="true"]) { border-color: var(--rand-ui); }
+.tag-leer, .chip.an b, .chip[aria-pressed="true"] b { opacity: 1; }
+.s-kopf { position: sticky; top: 0; z-index: 3; background: var(--flaeche); padding-bottom: 10px; }
+.s-kopf, .s-teil { padding-left: var(--rand); padding-right: var(--rand); }
+.titelbild { margin-left: var(--rand); margin-right: var(--rand); }
+.zeile, .check, .person, .check-neu { padding-left: var(--rand); padding-right: var(--rand); }
+.oben { left: max(var(--rand), env(safe-area-inset-left, 0px)); right: max(var(--rand), env(safe-area-inset-right, 0px)); }
+.plus { margin-right: max(var(--rand), env(safe-area-inset-right, 0px)); }
+.streifen { padding-left: max(var(--rand), env(safe-area-inset-left, 0px)); padding-right: max(var(--rand), env(safe-area-inset-right, 0px)); scroll-padding-inline: var(--rand); }
+.chips, .wahl, .merkmale { gap: 8px; }
+.leaflet-control-attribution { font-size: 11px; }
+.offline { pointer-events: none; top: calc(env(safe-area-inset-top, 0px) + 112px); }
+.toast { top: calc(env(safe-area-inset-top, 0px) + 148px); }
+dialog.blatt { max-height: 92vh; max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 8px); transition: transform .18s ease-out; }
+.willkommen { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 32px); }
+@media (prefers-contrast: more) { :root { --linie: #8a8a8e; } }
+@media (prefers-contrast: more) and (prefers-color-scheme: light) { :root { --tinte-2: #48484a; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -303,7 +349,7 @@ dialog.blatt[open] { animation: hoch .22s ease-out; }
 <script>
 const DATEN = {"_hinweis":"Einzige Datenquelle. index.html wird daraus gebaut (tools/bauen.py), nie von Hand bearbeiten. ALLES mit platzhalter=true ist erfunden: Die Platzhalter-Ziele liegen absichtlich in Österreich, damit sie niemand für die echte Reise hält.","reise":{"titel":"Familienurlaub","platzhalter":true},"kategorien":[{"id":"essen","name":"Essen"},{"id":"nightlife","name":"Nightlife"},{"id":"tempel","name":"Tempel"},{"id":"sehenswert","name":"Sehenswürdigkeiten"},{"id":"erleben","name":"Erleben"},{"id":"wellness","name":"Massage & Wellness"},{"id":"shopping","name":"Shopping & Märkte"},{"id":"praktisch","name":"Praktisch"}],"personen":[{"id":"pa","name":"Person A","token":null,"platzhalter":true},{"id":"pb","name":"Person B","token":null,"platzhalter":true},{"id":"pc","name":"Person C","token":null,"platzhalter":true},{"id":"pd","name":"Person D","token":null,"platzhalter":true}],"regionen":[{"id":"r1","name":"Ziel 1","lat":48.2082,"lng":16.3738,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.2005,"lng":16.369,"von":"2026-10-12","bis":"2026-10-16"},"platzhalter":true},{"id":"r2","name":"Ziel 2","lat":48.3069,"lng":14.2858,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.303,"lng":14.29,"von":"2026-10-16","bis":"2026-10-20"},"platzhalter":true},{"id":"r3","name":"Ziel 3","lat":47.8095,"lng":13.055,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.805,"lng":13.042,"von":"2026-10-20","bis":"2026-10-25"},"platzhalter":true},{"id":"r4","name":"Ziel 4","lat":47.2692,"lng":11.4041,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.265,"lng":11.395,"von":"2026-10-25","bis":"2026-10-29"},"platzhalter":true},{"id":"r5","name":"Ziel 5","lat":47.0707,"lng":15.4395,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.067,"lng":15.43,"von":"2026-10-29","bis":"2026-11-02"},"platzhalter":true}],"spots":[{"id":"s-b01","region":"r1","kategorie":"essen","name":"Beispiel: Nudelstand","beschreibung":"Platzhalter. Ein Fixpunkt: von der Familie abgestimmt, mit Termin.","stufe":"fix","termin":{"datum":"2026-10-13","zeit":"19:00"},"quelle_url":null,"von":"pa","lat":48.21,"lng":16.378,"stimmen":{"pa":"ja","pb":"ja","pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b02","region":"r1","kategorie":"tempel","name":"Beispiel: Tempel am Hang","beschreibung":"Platzhalter. Eine Idee zur Abstimmung. Kategorie und Ort hat die Automatik vorgeschlagen, deshalb gestrichelt.","stufe":"idee","termin":null,"quelle_url":null,"von":"pb","lat":48.215,"lng":16.36,"stimmen":{"pb":"ja","pc":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pb"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b03","region":"r1","kategorie":"praktisch","name":"Beispiel: Rollerverleih","beschreibung":"Platzhalter. Person A fragt nur Person C: machen wir das zu zweit?","stufe":"idee","termin":null,"quelle_url":null,"von":"pa","lat":48.196,"lng":16.382,"stimmen":{"pa":"ja"},"herkunft":{"name":{"quelle":"hand","von":"pa"},"beschreibung":{"quelle":"hand","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":["pa","pc"]},{"id":"s-b04","region":"r2","kategorie":"nightlife","name":"Beispiel: Bar am Wasser","beschreibung":"Platzhalter. Nur für Person A: selbst auf Instagram gesehen, nicht abgestimmt.","stufe":"privat","termin":null,"quelle_url":null,"von":"pa","lat":48.31,"lng":14.295,"stimmen":{},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b05","region":"r3","kategorie":"sehenswert","name":"Beispiel: Aussichtspunkt","beschreibung":"Platzhalter.","stufe":"fix","termin":{"datum":"2026-10-22","zeit":null},"quelle_url":null,"von":"pd","lat":47.795,"lng":13.047,"stimmen":{"pa":"ja","pb":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b06","region":"r3","kategorie":"essen","name":"Beispiel: Markt am Abend","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pc","lat":47.8,"lng":13.04,"stimmen":{"pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pc"},"beschreibung":{"quelle":"beitrag","von":"pc"},"kategorie":{"quelle":"hand","von":"pc"},"ort":{"quelle":"hand","von":"pc"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b07","region":"r4","kategorie":"sehenswert","name":"Beispiel: Wasserfall","beschreibung":"Platzhalter. Ein Beitrag, bei dem die Automatik nur rät: wartet auf Bestätigung.","stufe":"vorschlag","termin":null,"quelle_url":null,"von":"pb","lat":47.28,"lng":11.42,"stimmen":{},"herkunft":{"name":{"quelle":"auto"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b08","region":"r5","kategorie":"nightlife","name":"Beispiel: Rooftop-Bar","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pd","lat":47.073,"lng":15.442,"stimmen":{"pd":"ja","pa":"ja","pb":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":"alle"}],"pinnwand":[{"id":"t-b01","titel":"Beispiel: Was man im Supermarkt kaufen muss","text":"Platzhalter. So landet ein Tipp ohne festen Ort hier, zum Beispiel die Snack-Liste aus einem TikTok.","von":"pc","region":null,"quelle_url":null,"herkunft":{"titel":{"quelle":"beitrag","von":"pc"},"text":{"quelle":"beitrag","von":"pc"}},"platzhalter":true}],"checkliste":{"punkte":[{"id":"c-pass","text":"Reisepass gültig","hinweis":"Nötige Restlaufzeit je Land prüfen [ungeprüft]"},{"id":"c-einreise","text":"Einreise / Visum geklärt","hinweis":"Regeln je Ziel-Land prüfen [ungeprüft]"},{"id":"c-fuehrerschein","text":"Internationaler Führerschein","hinweis":"Nur wer Roller oder Auto fahren will"},{"id":"c-versicherung","text":"Reiseversicherung","hinweis":null},{"id":"c-karte","text":"Bankkarte fürs Ausland freigeschaltet","hinweis":null}],"erledigt":{"c-pass":["pa","pb"],"c-versicherung":["pa"]}},"entdecken":[{"id":"t-b01","ziel":"r1","name":"Beispiel-Tipp: Rooftop mit Aussicht","gegend":"Platzhalter","kategorie":"nightlife","tags":["abends","schick","sonnenuntergang"],"preis":"€€€","kurz":"Platzhalter. So sieht ein recherchierter Tipp aus.","warum":"Platzhalter: viral wegen der Aussicht","quellen":["https://example.org/platzhalter"],"lat":48.2065,"lng":16.373,"maps_suche":null,"ab18":false,"geprueft":"beides"},{"id":"t-b02","ziel":"r1","name":"Beispiel-Tipp: Thai-Massage","gegend":"Platzhalter","kategorie":"wellness","tags":["drinnen","guenstig","ruhig"],"preis":"€","kurz":"Platzhalter für eine seriöse Massage.","warum":"Platzhalter: oft empfohlen","quellen":["https://example.org/platzhalter"],"lat":48.1965,"lng":16.376,"maps_suche":null,"ab18":false,"geprueft":"karte"},{"id":"t-b03","ziel":"r1","name":"Beispiel-Tipp: Kochkurs","gegend":"Platzhalter","kategorie":"erleben","tags":["drinnen","familie","viral"],"preis":"€€","kurz":"Platzhalter für eine Aktivität bei Regen.","warum":"Platzhalter: Geheimtipp","quellen":["https://example.org/platzhalter"],"lat":null,"lng":null,"maps_suche":null,"ab18":false,"geprueft":"quelle"}]};
 const CLOUD = {"url":"https://rcgzzrwxodkfujsikxow.supabase.co","publishableKey":"sb_publishable_aaozgATu50NvdnfMuSP3Nw_-xlEwmJR","kurzbefehl":""};
-const VERSION = "08ace952c6";
+const VERSION = "feb4722ddc";
 const MODUS = "familie"; // "vorschau": Personenwechsel ohne Link erlaubt; "familie": nur per persönlichem Link
 
 /* ---------- Grundlagen ---------- */
@@ -331,7 +377,10 @@ const merkmalName = (m) => (MERKMALE.find(([k]) => k === m) || [m, m])[1];
 const emoji = (k) => EMOJI[k] || "📍";
 const katName = (k) => KAT[k]?.name || "Ohne Kategorie";
 const ton = (k) => `color-mix(in srgb, ${FARBE[k] || "#8e8e93"} 24%, var(--flaeche))`;
-const PFARBEN = ["#2a7de1", "#e0602b", "#2f9e5b", "#9b51e0", "#c99a06", "#d23f6b", "#14879b", "#6b7a2a"];
+// Personenfarben: dieselben Töne, so dunkel, dass weiße Initialen 4,5:1 Kontrast haben (Prüfung 08.12.2026).
+const PFARBEN = ["#1f6fd1", "#b8501c", "#23784a", "#9b51e0", "#8a6a00", "#b8325a", "#0f7585", "#6b7a2a"];
+const RUHIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const flieg = (ll, z) => (RUHIG ? karte.setView(ll, z) : karte.flyTo(ll, z, { duration: 0.6 }));
 
 /* ---------- Datum und Entfernung ---------- */
 const tagAus = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
@@ -427,7 +476,7 @@ async function cloudLaden(neuZeichnen = false) {
     cloudClient.from("kommentare").select("id,eintrag_id,mitglied_id,text,erstellt").order("erstellt"),
     cloudClient.from("checkliste_punkte").select("id,reise_id,text,hinweis,reihenfolge").order("reihenfolge"),
     cloudClient.from("checkliste_erledigt").select("punkt_id,mitglied_id,erledigt_am"),
-    cloudClient.from("entdecken").select("id,ziel_id,name,gegend,kategorie,tags,preis,kurz,warum,quellen,lat,lng,maps_suche,ab18,geprueft,art,datum_von,datum_bis,zeit,wiederkehrend,buchen_url,oeffnungszeiten,webseite,telefon,adresse,station"),
+    cloudClient.from("entdecken").select("id,ziel_id,name,gegend,kategorie,tags,preis,kurz,warum,quellen,lat,lng,maps_suche,ab18,geprueft,art,datum_von,datum_bis,zeit,wiederkehrend,buchen_url,oeffnungszeiten,webseite,telefon,adresse,station,bild_url,bild_quelle,bild_seite"),
     cloudClient.from("watcher_laeufe").select("zeit,neu,fehler,ergebnis").order("zeit", { ascending: false }).limit(1),
   ]);
   const reisen = cloudPruefen(rr, "Reisen"), mitglieder = cloudPruefen(mm, "Mitglieder");
@@ -657,8 +706,11 @@ function neuerEintrag(felder) {
 }
 
 /* ---------- Kleine Bausteine ---------- */
-const bildHtml = (s) => (s.bild ? `<img src="${esc(s.bild)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "");
-const bildchen = (s) => `<span class="bildchen" style="--ton:${ton(s.kategorie)}"><span>${emoji(s.kategorie)}</span>${bildHtml(s)}</span>`;
+// Bild: eigenes Vorschaubild des Beitrags, sonst das Bild des gemerkten Entdecken-Tipps (Commons oder Linkvorschau).
+const tippVon = (s) => (s?.aus ? (welt.entdecken || []).find((x) => x.id === s.aus) || null : null);
+const bildVon = (s) => s.bild || tippVon(s)?.bild_url || null;
+const bildHtml = (s) => (bildVon(s) ? `<img src="${esc(bildVon(s))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "");
+const bildchen = (s) => `<span class="bildchen" style="--ton:${ton(s.kategorie)}"><span aria-hidden="true">${emoji(s.kategorie)}</span>${bildHtml(s)}</span>`;
 function zeileHtml(s, rechts = "") {
   const r = REG[s.region], h = herzen(s).length;
   const sub = [istNeu(s) ? (s.lat == null ? "Ort noch offen" : "kurz prüfen") : null, r?.name, h ? `❤️ ${h}` : null,
@@ -667,7 +719,15 @@ function zeileHtml(s, rechts = "") {
 }
 const binden = (w) => $$(".zeile[data-id]", w).forEach((b) => (b.onclick = () => detail(b.dataset.id)));
 const kopf = (t) => `<div class="griff"></div><div class="s-kopf"><h2>${t}</h2><button class="zu" aria-label="Schließen">✕</button></div>`;
-const titelbild = (s) => `<div class="griff"></div><div class="titelbild ${s.bild ? "" : "ohne"}" style="--ton:${ton(s.kategorie)}"><span>${emoji(s.kategorie)}</span>${bildHtml(s)}</div>`;
+// Titelbild oben im Blatt. Mit Video: Knopf „Video ansehen“, das Video läuft dann hier im Blatt.
+// Darunter der Bildnachweis (Urheber und Lizenz bei Commons, sonst die Seite der Linkvorschau).
+function titelbild(s, video = null) {
+  const b = bildVon(s), herkunft = s.bild ? null : s.bild_quelle ? s : tippVon(s);
+  const nachweis = b && herkunft?.bild_quelle ? `<p class="bildnachweis">${herkunft.bild_seite ? `<a href="${esc(herkunft.bild_seite)}" target="_blank" rel="noopener noreferrer">${esc(herkunft.bild_quelle)}</a>` : esc(herkunft.bild_quelle)}</p>` : "";
+  return `<div class="griff" aria-hidden="true"></div><div class="titelbild ${b || video ? "" : "ohne"}" style="--ton:${ton(s.kategorie)}"><span aria-hidden="true">${emoji(s.kategorie)}</span>${bildHtml(s)}${video ? `<button class="abspielen" data-video="${esc(video.src)}" data-hoch="${video.hoch ? "1" : ""}"><span aria-hidden="true">▶</span> Video ansehen<small>${esc(video.quelle)}</small></button>` : ""}</div>${nachweis}`;
+}
+// Erstes einbettbares Video aus mehreren Adressen (Beitrag, Quellen des Tipps).
+const videoAus = (...urls) => urls.flat().map(videoEinbettung).find(Boolean) || null;
 const katWahl = (gew) => DATEN.kategorien.map((k) => `<button type="button" data-kat="${k.id}" aria-pressed="${k.id === gew}">${emoji(k.id)} ${esc(KURZNAME[k.id] || k.name)}</button>`).join("");
 
 /* ---------- Karte ---------- */
@@ -677,7 +737,7 @@ let auswahl = null, katFilter = null, aktiv = null;
 const KACHELN = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 function karteStart() {
   if (!window.L) { $("#karte").innerHTML = `<p class="hinweis" style="margin:140px 20px">Die Karte braucht beim ersten Öffnen einmal Netz.</p>`; return; }
-  karte = L.map("karte", { zoomControl: false }).setView([12, 100], 5);
+  karte = L.map("karte", { zoomControl: false, zoomAnimation: !RUHIG, fadeAnimation: !RUHIG, markerZoomAnimation: !RUHIG }).setView([12, 100], 5);
   L.tileLayer(KACHELN, { maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(karte);
   schicht = L.layerGroup().addTo(karte);
@@ -696,21 +756,21 @@ function karteZeichnen() {
   schicht.clearLayers();
   if (REIHE.length > 1) L.polyline(REIHE.map((r) => [r.hotel.lat, r.hotel.lng]), { color: "#8e8e93", weight: 2, dashArray: "5 8", opacity: 0.7, interactive: false }).addTo(schicht);
   for (const r of REIHE) {
-    L.marker([r.hotel.lat, r.hotel.lng], { zIndexOffset: 1000, title: r.hotel.name, icon: L.divIcon({ className: "", html: `<div class="pin-hotel">🏨</div>`, iconSize: [40, 40], iconAnchor: [20, 20] }) })
+    L.marker([r.hotel.lat, r.hotel.lng], { zIndexOffset: 1000, title: r.hotel.name, icon: L.divIcon({ className: "pin-feld", html: `<div class="pin-hotel">🏨</div>`, iconSize: [44, 44], iconAnchor: [22, 22] }) })
       .on("click", () => { if (!setzModus) hotelBlatt(r); }).addTo(schicht);
   }
   if (entdeckenAn) for (const t of tippsGefiltert()) {
     if (t.lat == null || gemerkt(t)) continue;
-    L.marker([t.lat, t.lng], { title: t.name, icon: L.divIcon({ className: "", html: `<div class="pin tipp" style="--ton:${ton(t.kategorie)}">${emoji(t.kategorie)}</div>`, iconSize: [32, 32], iconAnchor: [16, 16] }) })
+    L.marker([t.lat, t.lng], { title: t.name, icon: L.divIcon({ className: "pin-feld", html: `<div class="pin tipp" style="--ton:${ton(t.kategorie)}">${emoji(t.kategorie)}</div>`, iconSize: [44, 44], iconAnchor: [22, 22] }) })
       .on("click", () => { if (!setzModus) tippBlatt(t.id); }).addTo(schicht);
   }
   for (const n of naheTreffer) {
-    L.marker([n.lat, n.lng], { title: n.name, zIndexOffset: 800, icon: L.divIcon({ className: "", html: `<div class="pin nahe">${n.emoji}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] }) })
+    L.marker([n.lat, n.lng], { title: n.name, zIndexOffset: 800, icon: L.divIcon({ className: "pin-feld", html: `<div class="pin nahe">${n.emoji}</div>`, iconSize: [44, 44], iconAnchor: [22, 22] }) })
       .on("click", () => { if (!setzModus) naheOrtBlatt(n); }).addTo(schicht);
   }
   for (const s of aufKarte()) {
     if (!imFilter(s)) continue;
-    L.marker([s.lat, s.lng], { title: s.name, zIndexOffset: aktiv === s.id ? 3000 : s.stufe === "fix" ? 500 : 0, icon: L.divIcon({ className: "", html: pinHtml(s), iconSize: [38, 38], iconAnchor: [19, 19] }) })
+    L.marker([s.lat, s.lng], { title: s.name, zIndexOffset: aktiv === s.id ? 3000 : s.stufe === "fix" ? 500 : 0, icon: L.divIcon({ className: "pin-feld", html: pinHtml(s), iconSize: [44, 44], iconAnchor: [22, 22] }) })
       .on("click", () => { if (setzModus) return; waehlen(s.id, false); detail(s.id); }).addTo(schicht);
   }
 }
@@ -732,12 +792,13 @@ function waehlen(id, fliegen) {
   aktiv = id; const s = eintrag(id);
   karteZeichnen();
   $$(".kachel[data-id]").forEach((k) => k.classList.toggle("aktiv", k.dataset.id === id));
-  $(`.kachel[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-  if (fliegen && karte && s?.lat != null) karte.flyTo([s.lat, s.lng], Math.max(karte.getZoom(), 15), { duration: 0.6 });
+  $(`.kachel[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ behavior: RUHIG ? "auto" : "smooth", inline: "center", block: "nearest" });
+  if (fliegen && karte && s?.lat != null) flieg([s.lat, s.lng], Math.max(karte.getZoom(), 15));
 }
 function zielPilleZeichnen() {
   const r = REG[auswahl];
   $("#ziel-pille").innerHTML = `<span>${r ? "📍 " + esc(r.name) : "🗺️ Alle Ziele"}</span>▾`;
+  $("#ziel-pille").setAttribute("aria-label", `Ziel: ${r ? r.name : "alle Ziele"}, ändern`);
 }
 function chipsZeichnen() {
   const basis = entdeckenAn ? katalog().filter((t) => (!auswahl || t.ziel === auswahl) && merkmalePassen(t)) : aufKarte().filter((s) => !auswahl || s.region === auswahl);
@@ -790,8 +851,31 @@ function oeffnen(html) {
   if (!d.open) d.showModal();
   d.scrollTop = 0;
   d.querySelector(".zu")?.addEventListener("click", schliessen);
+  d.querySelector(".abspielen")?.addEventListener("click", (e) => {
+    if (!navigator.onLine) return toast("Das Video braucht Netz.");
+    const b = e.currentTarget, tb = b.closest(".titelbild");
+    tb.classList.remove("ohne"); tb.classList.add("spielt"); if (b.dataset.hoch) tb.classList.add("hoch");
+    tb.innerHTML = `<iframe src="${esc(b.dataset.video)}" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  });
   return d;
 }
+// Blatt am Griff oder an der Kopfzeile nach unten ziehen: schließt (wie in iOS-Apps).
+(() => {
+  const bl = $("#blatt"); let start = null;
+  bl.addEventListener("pointerdown", (e) => {
+    if (bl.scrollTop > 0 || !e.target.closest(".griff, .s-kopf") || e.target.closest("button, a, input")) return;
+    start = e.clientY; bl.setPointerCapture(e.pointerId); bl.style.transition = "none";
+  });
+  bl.addEventListener("pointermove", (e) => { if (start != null) bl.style.transform = `translateY(${Math.max(0, e.clientY - start)}px)`; });
+  const los = (e) => {
+    if (start == null) return;
+    const weg = e.clientY - start; start = null; bl.style.transition = ""; bl.style.transform = "";
+    if (weg > 90) schliessen();
+  };
+  bl.addEventListener("pointerup", los); bl.addEventListener("pointercancel", los);
+})();
+// iOS zeigt :active nur, wenn irgendwo ein Touch-Listener hängt: sichtbare Rückmeldung beim Antippen.
+document.addEventListener("touchstart", () => {}, { passive: true });
 function schliessen() { const d = $("#blatt"); if (d.open) d.close(); }
 $("#blatt").addEventListener("click", (e) => {
   const r = e.currentTarget.getBoundingClientRect();
@@ -1082,7 +1166,7 @@ function detail(id, modus = null) {
       <div class="reihe voll"><button class="knopf voll" data-x="plan-ok">Eintragen</button><button class="knopf" data-x="plan-ab">Abbrechen</button></div>
       ${s.stufe === "fix" ? `<button class="knopf klein leise" data-x="plan-raus">Aus dem Plan nehmen</button>` : ""}</div>` : "";
   const herzText = h.length ? `<span class="avatare">${h.map((p) => av(p)).join("")}</span> ${h.length === 1 ? (h[0] === ich.id ? "Du willst hin" : esc(P(h[0])?.name) + " will hin") : h.length + " wollen hin"}` : "Noch niemand hat ❤️ gedrückt";
-  const d = oeffnen(`${titelbild(s)}
+  const d = oeffnen(`${titelbild(s, videoAus(s.quelle_url, tippVon(s)?.quellen || []))}
     <div class="s-kopf"><h2>${esc(s.name)}</h2><button class="zu" aria-label="Schließen">✕</button></div>
     <div class="s-teil">
       <div class="info">${emoji(s.kategorie)} ${esc(katName(s.kategorie))}${r ? " · " + esc(r.name) : ""}${dist != null ? " · " + kmText(dist) + " vom Hotel" : ""}</div>
@@ -1201,7 +1285,7 @@ function neuBlatt(id) {
   }
   const z = neuZustand, r = REG[z.region];
   const fehlt = [!z.name.trim() && "Name", !z.kategorie && "Kategorie", s.lat == null && "Ort"].filter(Boolean);
-  const d = oeffnen(`${titelbild({ ...s, kategorie: z.kategorie })}
+  const d = oeffnen(`${titelbild({ ...s, kategorie: z.kategorie }, videoAus(s.quelle_url))}
     <div class="s-kopf"><h2>Passt das?</h2><button class="zu" aria-label="Schließen">✕</button></div>
     <div class="s-teil">
       <label class="label" for="n-name">Name ${z.name === s.name ? kiMarke(s, "name") : ""}</label><input class="eingabe" id="n-name" value="${esc(z.name)}" placeholder="Wie heißt es?" autocomplete="off">
@@ -1346,6 +1430,18 @@ function preisTeile(text, kurse) {
   teile.push({ text: t.slice(pos), um: null });
   return teile;
 }
+// Video eines Beitrags im Blatt abspielen statt die App zu wechseln: offizielle Einbett-Adressen von
+// Instagram, TikTok und YouTube. Kurzlinks (vm.tiktok.com) lassen sich ohne Netzabfrage nicht auflösen: null.
+function videoEinbettung(url) {
+  const u = String(url || "");
+  let m = u.match(/instagram\.com\/(?:[\w.]+\/)?(reels?|p|tv)\/([\w-]{5,})/i);
+  if (m) return { quelle: "Instagram", src: `https://www.instagram.com/${m[1].toLowerCase() === "p" ? "p" : "reel"}/${m[2]}/embed/`, hoch: true };
+  m = u.match(/tiktok\.com\/(?:@[\w.-]+\/video|v|embed(?:\/v2)?|player\/v1)\/(\d{8,})/i);
+  if (m) return { quelle: "TikTok", src: `https://www.tiktok.com/player/v1/${m[1]}?description=1&rel=0`, hoch: true };
+  m = u.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/i);
+  if (m) return { quelle: "YouTube", src: `https://www.youtube-nocookie.com/embed/${m[1]}?playsinline=1&rel=0`, hoch: /\/shorts\//i.test(u) };
+  return null;
+}
 /* @rein-ende */
 async function ortSuchenNominatim(q, nahe) {
   const u = new URL("https://nominatim.openstreetmap.org/search");
@@ -1461,7 +1557,7 @@ function tippSortierung(a, b) {
   const p = (t) => ((t.tags || []).includes("viral") ? 2 : 0) + ((t.tags || []).includes("geheimtipp") ? 1 : 0) + (t.geprueft === "beides" ? 1 : 0) + (t.lat != null ? 2 : 0);
   return p(b) - p(a) || tippDist(a) - tippDist(b);
 }
-const tippEintrag = (t) => ({ ...t, stufe: "tipp", bild: null });
+const tippEintrag = (t) => ({ ...t, stufe: "tipp", bild: t.bild_url || null });
 function tippZeile(t) {
   const sub = [terminText(t) || null, REG[t.ziel]?.name, t.gegend, t.preis, t.lat != null && REG[t.ziel] ? kmText(tippDist(t)) + " vom Hotel" : "ohne Punkt"].filter(Boolean).join(" · ");
   return `<button class="zeile" data-tipp="${t.id}">${bildchen(tippEintrag(t))}<span><span class="z-name">${esc(t.name)}</span><span class="z-sub">${esc(sub)}</span></span><span class="rechts">${t.ab18 ? "18+" : ""}</span></button>`;
@@ -1486,7 +1582,7 @@ function tippStreifen() {
   el.innerHTML = l.slice(0, MAX).map((t) => `<button class="kachel" data-tipp="${t.id}">${bildchen(tippEintrag(t))}<span class="k-text"><span class="k-name">${esc(t.name)}</span>
     <span class="k-sub">${t.art === "event" ? `<span class="plan">${esc(terminText(t))}</span>` : `<span>${esc(KURZNAME[t.kategorie] || katName(t.kategorie))}</span>`}${t.preis ? `<span>${esc(t.preis)}</span>` : ""}${t.lat != null ? `<span>${kmText(tippDist(t))}</span>` : ""}${(t.tags || []).includes("viral") ? "<span>📱</span>" : ""}</span></span></button>`).join("")
     + `<button class="kachel leer" id="alle-tipps"><span><b>Alle ${l.length} als Liste ›</b>sortiert nach viral, geprüft und Nähe</span></button>`;
-  $$(".kachel[data-tipp]", el).forEach((b) => (b.onclick = () => { const t = katalog().find((x) => x.id === b.dataset.tipp); if (t?.lat != null && karte) karte.flyTo([t.lat, t.lng], Math.max(karte.getZoom(), 15), { duration: 0.6 }); tippBlatt(b.dataset.tipp); }));
+  $$(".kachel[data-tipp]", el).forEach((b) => (b.onclick = () => { const t = katalog().find((x) => x.id === b.dataset.tipp); if (t?.lat != null && karte) flieg([t.lat, t.lng], Math.max(karte.getZoom(), 15)); tippBlatt(b.dataset.tipp); }));
   $("#alle-tipps").onclick = () => tippListe();
 }
 function tippListe() {
@@ -1504,7 +1600,7 @@ function tippBlatt(id) {
   // Mit Namen suchen, nicht mit Koordinaten: so zeigt Google den Eintrag mit Öffnungszeiten und Bewertungen.
   const maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(t.maps_suche || `${t.name}, ${t.gegend || r?.name || ""}`);
   const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
-  const d = oeffnen(`${titelbild(tippEintrag(t))}
+  const d = oeffnen(`${titelbild(tippEintrag(t), videoAus(t.quellen || []))}
     <div class="s-kopf"><h2>${esc(t.name)}</h2><button class="zu" aria-label="Schließen">✕</button></div>
     <div class="s-teil">
       <div class="info">${emoji(t.kategorie)} ${esc(katName(t.kategorie))}${t.gegend ? " · " + esc(t.gegend) : ""}${r ? " · " + esc(r.name) : ""}${t.lat != null && r ? " · " + kmText(tippDist(t)) + " vom Hotel" : ""}${t.preis ? " · " + esc(t.preis) : ""}</div>
