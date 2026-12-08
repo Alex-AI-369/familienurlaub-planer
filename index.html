@@ -83,6 +83,16 @@ main { position: relative; min-height: 0; }
 .pin .herz { position: absolute; right: -9px; top: -8px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--herz);
   color: #fff; font: 800 11px/16px var(--f); text-align: center; border: 2px solid var(--flaeche); }
 .pin .schloss { position: absolute; right: -7px; bottom: -6px; font-size: 12px; }
+.pin.tipp { width: 32px; height: 32px; font-size: 17px; background: var(--ton, var(--flaeche)); border-width: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.pin.nahe { width: 28px; height: 28px; font-size: 15px; border-color: var(--plan); }
+.chip.an { background: var(--akzent); color: var(--auf-akzent); }
+.chip.an b { color: inherit; opacity: .8; }
+.merkmale { display: flex; flex-wrap: wrap; gap: 6px; }
+.merkmale span { font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 4px 10px; background: var(--flaeche-2); color: var(--tinte-2); }
+.quelle { font-size: 13px; color: var(--tinte-2); overflow-wrap: anywhere; }
+.quelle a { color: inherit; }
+.schalter { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: var(--flaeche-2); border-radius: 16px; }
+.schalter input { width: 22px; height: 22px; accent-color: var(--akzent); flex: none; }
 .pin-hotel { width: 40px; height: 40px; border-radius: 13px; background: var(--tinte); display: grid; place-items: center; font-size: 20px;
   box-shadow: 0 2px 6px rgba(0,0,0,.3); border: 2.5px solid var(--flaeche); flex: none; }
 
@@ -194,6 +204,7 @@ textarea.eingabe { min-height: 96px; resize: vertical; }
 .tag .zeile { grid-template-columns: 38px 1fr auto; padding: 8px 14px 8px 2px; }
 .tag .zeile + .zeile { border-top: 0; }
 .tag .bildchen { width: 38px; height: 38px; font-size: 19px; border-radius: 11px; }
+.tag-event { display: block; width: 100%; text-align: left; border: 0; background: none; color: var(--akzent); font: 700 13px/1.3 var(--f); padding: 4px 14px 6px 2px; }
 .weiter { text-align: center; font-size: 13px; color: var(--tinte-2); }
 
 /* Checkliste */
@@ -282,9 +293,9 @@ dialog.blatt[open] { animation: hoch .22s ease-out; }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
-const DATEN = {"_hinweis":"Einzige Datenquelle. index.html wird daraus gebaut (tools/bauen.py), nie von Hand bearbeiten. ALLES mit platzhalter=true ist erfunden: Die Platzhalter-Ziele liegen absichtlich in Österreich, damit sie niemand für die echte Reise hält.","reise":{"titel":"Familienurlaub","platzhalter":true},"kategorien":[{"id":"essen","name":"Essen"},{"id":"nightlife","name":"Nightlife"},{"id":"tempel","name":"Tempel"},{"id":"sehenswert","name":"Sehenswürdigkeiten"},{"id":"praktisch","name":"Praktisch"}],"personen":[{"id":"pa","name":"Person A","token":null,"platzhalter":true},{"id":"pb","name":"Person B","token":null,"platzhalter":true},{"id":"pc","name":"Person C","token":null,"platzhalter":true},{"id":"pd","name":"Person D","token":null,"platzhalter":true}],"regionen":[{"id":"r1","name":"Ziel 1","lat":48.2082,"lng":16.3738,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.2005,"lng":16.369,"von":"2026-10-12","bis":"2026-10-16"},"platzhalter":true},{"id":"r2","name":"Ziel 2","lat":48.3069,"lng":14.2858,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.303,"lng":14.29,"von":"2026-10-16","bis":"2026-10-20"},"platzhalter":true},{"id":"r3","name":"Ziel 3","lat":47.8095,"lng":13.055,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.805,"lng":13.042,"von":"2026-10-20","bis":"2026-10-25"},"platzhalter":true},{"id":"r4","name":"Ziel 4","lat":47.2692,"lng":11.4041,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.265,"lng":11.395,"von":"2026-10-25","bis":"2026-10-29"},"platzhalter":true},{"id":"r5","name":"Ziel 5","lat":47.0707,"lng":15.4395,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.067,"lng":15.43,"von":"2026-10-29","bis":"2026-11-02"},"platzhalter":true}],"spots":[{"id":"s-b01","region":"r1","kategorie":"essen","name":"Beispiel: Nudelstand","beschreibung":"Platzhalter. Ein Fixpunkt: von der Familie abgestimmt, mit Termin.","stufe":"fix","termin":{"datum":"2026-10-13","zeit":"19:00"},"quelle_url":null,"von":"pa","lat":48.21,"lng":16.378,"stimmen":{"pa":"ja","pb":"ja","pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b02","region":"r1","kategorie":"tempel","name":"Beispiel: Tempel am Hang","beschreibung":"Platzhalter. Eine Idee zur Abstimmung. Kategorie und Ort hat die Automatik vorgeschlagen, deshalb gestrichelt.","stufe":"idee","termin":null,"quelle_url":null,"von":"pb","lat":48.215,"lng":16.36,"stimmen":{"pb":"ja","pc":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pb"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b03","region":"r1","kategorie":"praktisch","name":"Beispiel: Rollerverleih","beschreibung":"Platzhalter. Person A fragt nur Person C: machen wir das zu zweit?","stufe":"idee","termin":null,"quelle_url":null,"von":"pa","lat":48.196,"lng":16.382,"stimmen":{"pa":"ja"},"herkunft":{"name":{"quelle":"hand","von":"pa"},"beschreibung":{"quelle":"hand","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":["pa","pc"]},{"id":"s-b04","region":"r2","kategorie":"nightlife","name":"Beispiel: Bar am Wasser","beschreibung":"Platzhalter. Nur für Person A: selbst auf Instagram gesehen, nicht abgestimmt.","stufe":"privat","termin":null,"quelle_url":null,"von":"pa","lat":48.31,"lng":14.295,"stimmen":{},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b05","region":"r3","kategorie":"sehenswert","name":"Beispiel: Aussichtspunkt","beschreibung":"Platzhalter.","stufe":"fix","termin":{"datum":"2026-10-22","zeit":null},"quelle_url":null,"von":"pd","lat":47.795,"lng":13.047,"stimmen":{"pa":"ja","pb":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b06","region":"r3","kategorie":"essen","name":"Beispiel: Markt am Abend","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pc","lat":47.8,"lng":13.04,"stimmen":{"pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pc"},"beschreibung":{"quelle":"beitrag","von":"pc"},"kategorie":{"quelle":"hand","von":"pc"},"ort":{"quelle":"hand","von":"pc"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b07","region":"r4","kategorie":"sehenswert","name":"Beispiel: Wasserfall","beschreibung":"Platzhalter. Ein Beitrag, bei dem die Automatik nur rät: wartet auf Bestätigung.","stufe":"vorschlag","termin":null,"quelle_url":null,"von":"pb","lat":47.28,"lng":11.42,"stimmen":{},"herkunft":{"name":{"quelle":"auto"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b08","region":"r5","kategorie":"nightlife","name":"Beispiel: Rooftop-Bar","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pd","lat":47.073,"lng":15.442,"stimmen":{"pd":"ja","pa":"ja","pb":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":"alle"}],"pinnwand":[{"id":"t-b01","titel":"Beispiel: Was man im Supermarkt kaufen muss","text":"Platzhalter. So landet ein Tipp ohne festen Ort hier, zum Beispiel die Snack-Liste aus einem TikTok.","von":"pc","region":null,"quelle_url":null,"herkunft":{"titel":{"quelle":"beitrag","von":"pc"},"text":{"quelle":"beitrag","von":"pc"}},"platzhalter":true}],"checkliste":{"punkte":[{"id":"c-pass","text":"Reisepass gültig","hinweis":"Nötige Restlaufzeit je Land prüfen [ungeprüft]"},{"id":"c-einreise","text":"Einreise / Visum geklärt","hinweis":"Regeln je Ziel-Land prüfen [ungeprüft]"},{"id":"c-fuehrerschein","text":"Internationaler Führerschein","hinweis":"Nur wer Roller oder Auto fahren will"},{"id":"c-versicherung","text":"Reiseversicherung","hinweis":null},{"id":"c-karte","text":"Bankkarte fürs Ausland freigeschaltet","hinweis":null}],"erledigt":{"c-pass":["pa","pb"],"c-versicherung":["pa"]}}};
+const DATEN = {"_hinweis":"Einzige Datenquelle. index.html wird daraus gebaut (tools/bauen.py), nie von Hand bearbeiten. ALLES mit platzhalter=true ist erfunden: Die Platzhalter-Ziele liegen absichtlich in Österreich, damit sie niemand für die echte Reise hält.","reise":{"titel":"Familienurlaub","platzhalter":true},"kategorien":[{"id":"essen","name":"Essen"},{"id":"nightlife","name":"Nightlife"},{"id":"tempel","name":"Tempel"},{"id":"sehenswert","name":"Sehenswürdigkeiten"},{"id":"erleben","name":"Erleben"},{"id":"wellness","name":"Massage & Wellness"},{"id":"shopping","name":"Shopping & Märkte"},{"id":"praktisch","name":"Praktisch"}],"personen":[{"id":"pa","name":"Person A","token":null,"platzhalter":true},{"id":"pb","name":"Person B","token":null,"platzhalter":true},{"id":"pc","name":"Person C","token":null,"platzhalter":true},{"id":"pd","name":"Person D","token":null,"platzhalter":true}],"regionen":[{"id":"r1","name":"Ziel 1","lat":48.2082,"lng":16.3738,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.2005,"lng":16.369,"von":"2026-10-12","bis":"2026-10-16"},"platzhalter":true},{"id":"r2","name":"Ziel 2","lat":48.3069,"lng":14.2858,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.303,"lng":14.29,"von":"2026-10-16","bis":"2026-10-20"},"platzhalter":true},{"id":"r3","name":"Ziel 3","lat":47.8095,"lng":13.055,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.805,"lng":13.042,"von":"2026-10-20","bis":"2026-10-25"},"platzhalter":true},{"id":"r4","name":"Ziel 4","lat":47.2692,"lng":11.4041,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.265,"lng":11.395,"von":"2026-10-25","bis":"2026-10-29"},"platzhalter":true},{"id":"r5","name":"Ziel 5","lat":47.0707,"lng":15.4395,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.067,"lng":15.43,"von":"2026-10-29","bis":"2026-11-02"},"platzhalter":true}],"spots":[{"id":"s-b01","region":"r1","kategorie":"essen","name":"Beispiel: Nudelstand","beschreibung":"Platzhalter. Ein Fixpunkt: von der Familie abgestimmt, mit Termin.","stufe":"fix","termin":{"datum":"2026-10-13","zeit":"19:00"},"quelle_url":null,"von":"pa","lat":48.21,"lng":16.378,"stimmen":{"pa":"ja","pb":"ja","pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b02","region":"r1","kategorie":"tempel","name":"Beispiel: Tempel am Hang","beschreibung":"Platzhalter. Eine Idee zur Abstimmung. Kategorie und Ort hat die Automatik vorgeschlagen, deshalb gestrichelt.","stufe":"idee","termin":null,"quelle_url":null,"von":"pb","lat":48.215,"lng":16.36,"stimmen":{"pb":"ja","pc":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pb"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b03","region":"r1","kategorie":"praktisch","name":"Beispiel: Rollerverleih","beschreibung":"Platzhalter. Person A fragt nur Person C: machen wir das zu zweit?","stufe":"idee","termin":null,"quelle_url":null,"von":"pa","lat":48.196,"lng":16.382,"stimmen":{"pa":"ja"},"herkunft":{"name":{"quelle":"hand","von":"pa"},"beschreibung":{"quelle":"hand","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":["pa","pc"]},{"id":"s-b04","region":"r2","kategorie":"nightlife","name":"Beispiel: Bar am Wasser","beschreibung":"Platzhalter. Nur für Person A: selbst auf Instagram gesehen, nicht abgestimmt.","stufe":"privat","termin":null,"quelle_url":null,"von":"pa","lat":48.31,"lng":14.295,"stimmen":{},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b05","region":"r3","kategorie":"sehenswert","name":"Beispiel: Aussichtspunkt","beschreibung":"Platzhalter.","stufe":"fix","termin":{"datum":"2026-10-22","zeit":null},"quelle_url":null,"von":"pd","lat":47.795,"lng":13.047,"stimmen":{"pa":"ja","pb":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b06","region":"r3","kategorie":"essen","name":"Beispiel: Markt am Abend","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pc","lat":47.8,"lng":13.04,"stimmen":{"pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pc"},"beschreibung":{"quelle":"beitrag","von":"pc"},"kategorie":{"quelle":"hand","von":"pc"},"ort":{"quelle":"hand","von":"pc"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b07","region":"r4","kategorie":"sehenswert","name":"Beispiel: Wasserfall","beschreibung":"Platzhalter. Ein Beitrag, bei dem die Automatik nur rät: wartet auf Bestätigung.","stufe":"vorschlag","termin":null,"quelle_url":null,"von":"pb","lat":47.28,"lng":11.42,"stimmen":{},"herkunft":{"name":{"quelle":"auto"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b08","region":"r5","kategorie":"nightlife","name":"Beispiel: Rooftop-Bar","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pd","lat":47.073,"lng":15.442,"stimmen":{"pd":"ja","pa":"ja","pb":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":"alle"}],"pinnwand":[{"id":"t-b01","titel":"Beispiel: Was man im Supermarkt kaufen muss","text":"Platzhalter. So landet ein Tipp ohne festen Ort hier, zum Beispiel die Snack-Liste aus einem TikTok.","von":"pc","region":null,"quelle_url":null,"herkunft":{"titel":{"quelle":"beitrag","von":"pc"},"text":{"quelle":"beitrag","von":"pc"}},"platzhalter":true}],"checkliste":{"punkte":[{"id":"c-pass","text":"Reisepass gültig","hinweis":"Nötige Restlaufzeit je Land prüfen [ungeprüft]"},{"id":"c-einreise","text":"Einreise / Visum geklärt","hinweis":"Regeln je Ziel-Land prüfen [ungeprüft]"},{"id":"c-fuehrerschein","text":"Internationaler Führerschein","hinweis":"Nur wer Roller oder Auto fahren will"},{"id":"c-versicherung","text":"Reiseversicherung","hinweis":null},{"id":"c-karte","text":"Bankkarte fürs Ausland freigeschaltet","hinweis":null}],"erledigt":{"c-pass":["pa","pb"],"c-versicherung":["pa"]}},"entdecken":[{"id":"t-b01","ziel":"r1","name":"Beispiel-Tipp: Rooftop mit Aussicht","gegend":"Platzhalter","kategorie":"nightlife","tags":["abends","schick","sonnenuntergang"],"preis":"€€€","kurz":"Platzhalter. So sieht ein recherchierter Tipp aus.","warum":"Platzhalter: viral wegen der Aussicht","quellen":["https://example.org/platzhalter"],"lat":48.2065,"lng":16.373,"maps_suche":null,"ab18":false,"geprueft":"beides"},{"id":"t-b02","ziel":"r1","name":"Beispiel-Tipp: Thai-Massage","gegend":"Platzhalter","kategorie":"wellness","tags":["drinnen","guenstig","ruhig"],"preis":"€","kurz":"Platzhalter für eine seriöse Massage.","warum":"Platzhalter: oft empfohlen","quellen":["https://example.org/platzhalter"],"lat":48.1965,"lng":16.376,"maps_suche":null,"ab18":false,"geprueft":"karte"},{"id":"t-b03","ziel":"r1","name":"Beispiel-Tipp: Kochkurs","gegend":"Platzhalter","kategorie":"erleben","tags":["drinnen","familie","viral"],"preis":"€€","kurz":"Platzhalter für eine Aktivität bei Regen.","warum":"Platzhalter: Geheimtipp","quellen":["https://example.org/platzhalter"],"lat":null,"lng":null,"maps_suche":null,"ab18":false,"geprueft":"quelle"}]};
 const CLOUD = {"url":"https://rcgzzrwxodkfujsikxow.supabase.co","publishableKey":"sb_publishable_aaozgATu50NvdnfMuSP3Nw_-xlEwmJR","kurzbefehl":""};
-const VERSION = "6528e7cc98";
+const VERSION = "4c4fb0d8f3";
 const MODUS = "familie"; // "vorschau": Personenwechsel ohne Link erlaubt; "familie": nur per persönlichem Link
 
 /* ---------- Grundlagen ---------- */
@@ -302,9 +313,13 @@ const zufallsToken = () => { const a = new Uint8Array(12); crypto.getRandomValue
 
 /* Kategorien: Emoji statt Symbolen, eine Farbe je Kategorie für Kacheln ohne Bild */
 const KAT = Object.fromEntries(DATEN.kategorien.map((k) => [k.id, k]));
-const EMOJI = { essen: "🍜", nightlife: "🍸", tempel: "🛕", sehenswert: "📸", praktisch: "🧰" };
-const KURZNAME = { sehenswert: "Sehenswert" };
-const FARBE = { essen: "#ff8a3d", nightlife: "#8b5cf6", tempel: "#f5b800", sehenswert: "#2ea8ff", praktisch: "#22a45d" };
+const EMOJI = { essen: "🍜", nightlife: "🍸", tempel: "🛕", sehenswert: "📸", erleben: "🧗", wellness: "💆", shopping: "🛍️", praktisch: "🧰" };
+const KURZNAME = { sehenswert: "Sehenswert", wellness: "Massage", shopping: "Shopping" };
+const FARBE = { essen: "#ff8a3d", nightlife: "#8b5cf6", tempel: "#f5b800", sehenswert: "#2ea8ff", erleben: "#14b8a6", wellness: "#ec4899", shopping: "#f97316", praktisch: "#22a45d" };
+const MERKMALE = [["events", "📅 Events"], ["drinnen", "🏠 drinnen"], ["draussen", "🌤️ draußen"], ["guenstig", "💸 günstig"], ["schick", "✨ schick"], ["familie", "👨‍👩‍👧 Familie"],
+  ["party", "🎉 Party"], ["ruhig", "🌿 ruhig"], ["romantisch", "💞 romantisch"], ["sonnenuntergang", "🌅 Sonnenuntergang"], ["aktiv", "🏃 aktiv"],
+  ["viral", "📱 viral"], ["geheimtipp", "🤫 Geheimtipp"], ["abends", "🌙 abends"]];
+const merkmalName = (m) => (MERKMALE.find(([k]) => k === m) || [m, m])[1];
 const emoji = (k) => EMOJI[k] || "📍";
 const katName = (k) => KAT[k]?.name || "Ohne Kategorie";
 const ton = (k) => `color-mix(in srgb, ${FARBE[k] || "#8e8e93"} 24%, var(--flaeche))`;
@@ -351,6 +366,7 @@ function saat() {
     ziele: DATEN.regionen.map((r) => ({ ...r, reise: reiseId })),
     eintraege: DATEN.spots.map((s) => ({ art: "ort", kommentare: [], ...s, reise: reiseId })),
     pinnwand: DATEN.pinnwand.map((t) => ({ ...t, reise: reiseId })),
+    entdecken: (DATEN.entdecken || []).map((t) => ({ ...t })),
     checkliste: { [reiseId]: { punkte: DATEN.checkliste.punkte.map((c) => ({ ...c })), erledigt: JSON.parse(JSON.stringify(DATEN.checkliste.erledigt)) } },
   };
 }
@@ -394,20 +410,23 @@ function cloudNeuLadenPlanen() {
   cloudLadeTimer = setTimeout(() => cloudLaden(true).catch((e) => console.warn(e)), 300);
 }
 async function cloudLaden(neuZeichnen = false) {
-  const [rr, mm, zz, ee, ss, kk, pp, dd] = await Promise.all([
+  const [rr, mm, zz, ee, ss, kk, pp, dd, tt, ww] = await Promise.all([
     cloudClient.from("reisen").select("id,titel,erstellt"),
     cloudClient.from("mitglieder").select("id,reise_id,name,farbe,rolle,widerrufen,erstellt"),
     cloudClient.from("ziele").select("id,reise_id,name,lat,lng,hotel_name,hotel_adresse,hotel_lat,hotel_lng,von,bis,erstellt").order("von"),
-    cloudClient.from("eintraege").select("id,reise_id,ziel_id,art,kategorie,name,beschreibung,lat,lng,stufe,geteilt_mit,termin_datum,termin_zeit,quelle_url,von,herkunft,bild_url,quelle_text,erstellt,geaendert"),
+    cloudClient.from("eintraege").select("id,reise_id,ziel_id,art,kategorie,name,beschreibung,lat,lng,stufe,geteilt_mit,termin_datum,termin_zeit,quelle_url,von,herkunft,bild_url,quelle_text,aus_entdecken,erstellt,geaendert"),
     cloudClient.from("stimmen").select("eintrag_id,mitglied_id,wert,geaendert"),
     cloudClient.from("kommentare").select("id,eintrag_id,mitglied_id,text,erstellt").order("erstellt"),
     cloudClient.from("checkliste_punkte").select("id,reise_id,text,hinweis,reihenfolge").order("reihenfolge"),
     cloudClient.from("checkliste_erledigt").select("punkt_id,mitglied_id,erledigt_am"),
+    cloudClient.from("entdecken").select("id,ziel_id,name,gegend,kategorie,tags,preis,kurz,warum,quellen,lat,lng,maps_suche,ab18,geprueft,art,datum_von,datum_bis,zeit,wiederkehrend"),
+    cloudClient.from("watcher_laeufe").select("zeit,neu,fehler,ergebnis").order("zeit", { ascending: false }).limit(1),
   ]);
   const reisen = cloudPruefen(rr, "Reisen"), mitglieder = cloudPruefen(mm, "Mitglieder");
   const ziele = cloudPruefen(zz, "Ziele"), eintraege = cloudPruefen(ee, "Einträge");
   const stimmen = cloudPruefen(ss, "Stimmen"), kommentare = cloudPruefen(kk, "Kommentare");
   const punkte = cloudPruefen(pp, "Checkliste"), erledigt = cloudPruefen(dd, "Erledigt");
+  const tipps_ = tt.error ? (welt.entdecken || []) : (tt.data || []).map((t) => ({ ...t, ziel: t.ziel_id }));
   if (!reisen.length || !mitglieder.some((m) => m.id === cloudMitgliedId)) throw new Error("Diese Einladung hat keinen Zugriff auf eine Reise.");
 
   const aktuell = mitglieder.find((m) => m.id === cloudMitgliedId);
@@ -427,7 +446,7 @@ async function cloudLaden(neuZeichnen = false) {
     id: e.id, reise: e.reise_id, region: e.ziel_id, art: e.art, kategorie: e.kategorie,
     name: e.name, beschreibung: e.beschreibung || "", lat: e.lat, lng: e.lng, stufe: e.stufe,
     geteilt_mit: e.geteilt_mit, termin: e.termin_datum ? { datum: e.termin_datum, zeit: e.termin_zeit?.slice(0, 5) || null } : null,
-    quelle_url: e.quelle_url, von: e.von, herkunft: e.herkunft || {}, erstellt: e.erstellt, bild: e.bild_url || null, quelle_text: e.quelle_text || null,
+    quelle_url: e.quelle_url, von: e.von, herkunft: e.herkunft || {}, erstellt: e.erstellt, bild: e.bild_url || null, quelle_text: e.quelle_text || null, aus: e.aus_entdecken || null,
     geaendert: e.geaendert, stimmen: stimmenJe.get(e.id) || {}, kommentare: kommentareJe.get(e.id) || [],
   }));
   const tipps = eintraege.filter((e) => e.art === "tipp").map((e) => ({
@@ -449,6 +468,8 @@ async function cloudLaden(neuZeichnen = false) {
       hotel: { name: z.hotel_name, adresse: z.hotel_adresse, lat: z.hotel_lat, lng: z.hotel_lng, von: z.von, bis: z.bis } })),
     eintraege: gemeinsame,
     pinnwand: tipps,
+    entdecken: tipps_,
+    watcher: ww.error ? null : (ww.data || [])[0] || null,
     checkliste,
   };
   cloudStill = true;
@@ -478,7 +499,7 @@ async function cloudSpeichern() {
       id: e.id, reise_id: e.reise, ziel_id: e.region || null, art: e.art || "ort", kategorie: e.kategorie || null,
       name: e.name, beschreibung: e.beschreibung || null, lat: e.lat, lng: e.lng, stufe: e.stufe,
       geteilt_mit: e.geteilt_mit || null, termin_datum: e.termin?.datum || null, termin_zeit: e.termin?.zeit || null,
-      quelle_url: e.quelle_url || null, von: e.von, herkunft: e.herkunft || {}, bild_url: e.bild || null, quelle_text: e.quelle_text || null,
+      quelle_url: e.quelle_url || null, von: e.von, herkunft: e.herkunft || {}, bild_url: e.bild || null, quelle_text: e.quelle_text || null, aus_entdecken: e.aus || null,
     })).concat(lokaleTipps.map((t) => ({
       id: t.id, reise_id: t.reise, ziel_id: t.region || null, art: "tipp", kategorie: null,
       name: t.titel, beschreibung: t.text || null, lat: null, lng: null, stufe: "fix", geteilt_mit: null,
@@ -668,6 +689,15 @@ function karteZeichnen() {
     L.marker([r.hotel.lat, r.hotel.lng], { zIndexOffset: 1000, title: r.hotel.name, icon: L.divIcon({ className: "", html: `<div class="pin-hotel">🏨</div>`, iconSize: [40, 40], iconAnchor: [20, 20] }) })
       .on("click", () => { if (!setzModus) hotelBlatt(r); }).addTo(schicht);
   }
+  if (entdeckenAn) for (const t of tippsGefiltert()) {
+    if (t.lat == null || gemerkt(t)) continue;
+    L.marker([t.lat, t.lng], { title: t.name, icon: L.divIcon({ className: "", html: `<div class="pin tipp" style="--ton:${ton(t.kategorie)}">${emoji(t.kategorie)}</div>`, iconSize: [32, 32], iconAnchor: [16, 16] }) })
+      .on("click", () => { if (!setzModus) tippBlatt(t.id); }).addTo(schicht);
+  }
+  for (const n of naheTreffer) {
+    L.marker([n.lat, n.lng], { title: n.name, zIndexOffset: 800, icon: L.divIcon({ className: "", html: `<div class="pin nahe">${n.emoji}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] }) })
+      .on("click", () => { if (!setzModus) naheOrtBlatt(n); }).addTo(schicht);
+  }
   for (const s of aufKarte()) {
     if (!imFilter(s)) continue;
     L.marker([s.lat, s.lng], { title: s.name, zIndexOffset: aktiv === s.id ? 3000 : s.stufe === "fix" ? 500 : 0, icon: L.divIcon({ className: "", html: pinHtml(s), iconSize: [38, 38], iconAnchor: [19, 19] }) })
@@ -700,16 +730,26 @@ function zielPilleZeichnen() {
   $("#ziel-pille").innerHTML = `<span>${r ? "📍 " + esc(r.name) : "🗺️ Alle Ziele"}</span>▾`;
 }
 function chipsZeichnen() {
-  const basis = aufKarte().filter((s) => !auswahl || s.region === auswahl);
+  const basis = entdeckenAn ? katalog().filter((t) => (!auswahl || t.ziel === auswahl) && merkmalePassen(t)) : aufKarte().filter((s) => !auswahl || s.region === auswahl);
   const n = (k) => basis.filter((s) => s.kategorie === k).length;
-  $("#chips").innerHTML = `<button class="chip" data-k="" aria-pressed="${!katFilter}">Alle <b>${basis.length}</b></button>`
-    + DATEN.kategorien.map((k) => `<button class="chip" data-k="${k.id}" aria-pressed="${katFilter === k.id}">${emoji(k.id)} ${esc(KURZNAME[k.id] || k.name)} <b>${n(k.id)}</b></button>`).join("");
+  const filterZahl = merkmale.size + (preisFilter ? 1 : 0);
+  $("#chips").innerHTML = `<button class="chip ${entdeckenAn ? "an" : ""}" data-x="entdecken" aria-pressed="${entdeckenAn}">✨ Entdecken${welt.entdecken?.length ? ` <b>${katalog().length}</b>` : ""}</button>`
+    + (entdeckenAn ? `<button class="chip" data-x="filter">⚙︎ Filter${filterZahl ? ` <b>${filterZahl}</b>` : ""}</button><button class="chip" data-x="nahe">📍 In der Nähe</button>` : "")
+    + `<button class="chip" data-k="" aria-pressed="${!katFilter}">Alle <b>${basis.length}</b></button>`
+    + DATEN.kategorien.filter((k) => n(k.id) || katFilter === k.id || entdeckenAn).map((k) => `<button class="chip" data-k="${k.id}" aria-pressed="${katFilter === k.id}">${emoji(k.id)} ${esc(KURZNAME[k.id] || k.name)} <b>${n(k.id)}</b></button>`).join("");
 }
-$("#chips").onclick = (e) => { const b = e.target.closest("[data-k]"); if (!b) return; katFilter = b.dataset.k || null; aktiv = null; chipsZeichnen(); karteZeichnen(); streifenZeichnen(); };
+$("#chips").onclick = (e) => {
+  const x = e.target.closest("[data-x]")?.dataset.x;
+  if (x === "entdecken") return entdeckenUmschalten();
+  if (x === "filter") return filterBlatt();
+  if (x === "nahe") return naheBlatt();
+  const b = e.target.closest("[data-k]"); if (!b) return; katFilter = b.dataset.k || null; aktiv = null; chipsZeichnen(); karteZeichnen(); streifenZeichnen();
+};
 function sortierung(a, b) {
   return (b.stufe === "fix") - (a.stufe === "fix") || herzen(b).length - herzen(a).length || String(b.erstellt || "").localeCompare(String(a.erstellt || ""));
 }
 function streifenZeichnen() {
+  if (entdeckenAn) return tippStreifen();
   const l = aufKarte().filter(imFilter).sort(sortierung);
   const el = $("#streifen");
   if (!l.length) {
@@ -766,8 +806,16 @@ function zielMenue() {
 function planZeichnen() {
   if (!reise) { $("#plan").innerHTML = `<h1 class="gross">Kein Plan</h1><p class="leer">Öffne deinen persönlichen Link.</p>`; return; }
   const fix = alleMeine().filter((s) => s.stufe === "fix");
+  // Eventkalender: Events mit festem Datum während des jeweiligen Aufenthalts (aus Entdecken, mit Quelle).
+  const imAufenthalt = (t) => REG[t.ziel] && t.art === "event" && t.datum_von && t.datum_von < REG[t.ziel].hotel.bis && (t.datum_bis || t.datum_von) >= REG[t.ziel].hotel.von;
+  const kalender = katalog().filter(imAufenthalt).sort((a, b) => a.datum_von.localeCompare(b.datum_von));
+  const versteckt18 = ab18An() ? 0 : (welt.entdecken || []).filter((t) => t.ab18 && imAufenthalt(t)).length;
   $("#plan").innerHTML = `<h1 class="gross">Unser Plan</h1>
-    <p class="hinweis">Was hier steht, sehen alle. Ein Ort kommt mit „📅 In den Plan“ hinein.</p>`
+    <p class="hinweis">Was hier steht, sehen alle. Ein Ort kommt mit „📅 In den Plan“ hinein. 🎉 sind Events aus Entdecken.</p>`
+    + (kalender.length ? `<section><h3 class="abschnitt">🎉 Events während eurer Reise <span class="pill">${kalender.length}</span></h3>
+      <div class="liste">${kalender.slice(0, 12).map((t) => `<button class="zeile" data-tipp="${t.id}">${bildchen(tippEintrag(t))}<span><span class="z-name">${esc(t.name)}</span><span class="z-sub">${esc(terminText(t))} · ${esc(REG[t.ziel]?.name || "")}${t.gegend ? " · " + esc(t.gegend) : ""}</span></span><span class="rechts">${t.ab18 ? "18+" : ""}</span></button>`).join("")}</div>
+      ${kalender.length > 12 ? `<button class="knopf klein leise" id="alle-events">Alle ${kalender.length} Events</button>` : ""}
+      ${versteckt18 ? `<button class="knopf klein leise" id="zeige18">🔞 ${versteckt18} Partys für Erwachsene ausgeblendet · einblenden</button>` : ""}</section>` : "")
     + REIHE.map((r, i) => {
       const ohne = fix.filter((s) => s.region === r.id && !s.termin?.datum);
       const zt = zeitText(r);
@@ -778,15 +826,25 @@ function planZeichnen() {
           <span class="pill ${zt.startsWith("jetzt") ? "jetzt" : ""}">${esc(zt)}</span></span></button>
         ${tageVon(r.id).map((d) => {
           const an = fix.filter((s) => s.termin?.datum === iso(d)).sort((a, b) => (a.termin.zeit || "99").localeCompare(b.termin.zeit || "99"));
+          const ev = katalog().filter((t) => t.ziel === r.id && eventAmTag(t, d)).sort((a, b) => !!b.datum_von - !!a.datum_von);
           return `<div class="tag ${+d === +heute ? "heute" : ""}"><div class="tag-datum"><b>${d.getDate()}.</b>${WT[d.getDay()]}${+d === +heute ? " · heute" : ""}</div>
-            <div class="tag-inhalt">${an.length ? an.map((s) => zeileHtml(s, s.termin.zeit || "")).join("") : `<div class="tag-leer">frei</div>`}</div></div>`;
+            <div class="tag-inhalt">${an.length ? an.map((s) => zeileHtml(s, s.termin.zeit || "")).join("") : ev.length ? "" : `<div class="tag-leer">frei</div>`}
+              ${ev.slice(0, 3).map((t) => `<button class="tag-event" data-tipp="${t.id}">🎉 ${esc(t.name)}${t.zeit ? " · " + esc(t.zeit) : ""}</button>`).join("")}${ev.length > 3 ? `<button class="tag-event" data-tagliste="${iso(d)}|${r.id}">+ ${ev.length - 3} weitere Events</button>` : ""}</div></div>`;
         }).join("")}
         ${ohne.length ? `<div class="tag"><div class="tag-datum"><b>?</b>ohne Tag</div><div class="tag-inhalt">${ohne.map((s) => zeileHtml(s)).join("")}</div></div>` : ""}
       </section>`;
     }).join("")
     + (istPlaner() ? `<div><button class="knopf klein leise" id="plan-ziel-neu">＋ Ziel anlegen</button></div>` : "");
-  binden($("#plan"));
+  binden($("#plan")); tippZeilenBinden($("#plan"));
   $$("[data-hotel]", $("#plan")).forEach((b) => (b.onclick = () => hotelBlatt(REG[b.dataset.hotel])));
+  $$("[data-tagliste]", $("#plan")).forEach((b) => (b.onclick = () => {
+    const [tag, zid] = b.dataset.tagliste.split("|"), d = tagAus(tag);
+    const l = katalog().filter((t) => t.ziel === zid && eventAmTag(t, d));
+    const blatt = oeffnen(kopf(`🎉 ${esc(tagText(tag))} · ${esc(REG[zid]?.name || "")}`) + `<div class="s-teil"><div class="liste">${l.map(tippZeile).join("")}</div></div>`);
+    tippZeilenBinden(blatt);
+  }));
+  $("#zeige18")?.addEventListener("click", () => { speicher.schreiben("ab18:" + ich.id, true); alles(); toast("18+ ist an · nur auf diesem Gerät, im Filter wieder abschaltbar"); });
+  $("#alle-events")?.addEventListener("click", () => { entdeckenAn = true; merkmale.clear(); merkmale.add("events"); auswahl = null; katFilter = null; zeigen("karte"); alles(); tippListe(); });
   $("#plan-ziel-neu")?.addEventListener("click", () => zielDialog(null));
 }
 
@@ -802,7 +860,7 @@ function ichZeichnen() {
     ${teilenKarte()}
     <section><h3 class="abschnitt">Meine Liste</h3>${meineListe.length ? `<div class="liste">${meineListe.map((s) => zeileHtml(s)).join("")}</div>` : `<p class="leer">Was du mit ❤️ markierst oder nur für dich speicherst, steht hier.</p>`}</section>
     <section><h3 class="abschnitt">Vor der Reise</h3>${checkHtml()}</section>
-    ${istPlaner() ? familieHtml() : ""}
+    ${istPlaner() ? familieHtml() + watcherHtml() : ""}
     ${MODUS === "vorschau" ? `<div class="reihe"><button class="knopf klein" id="wechsel">${av(ich.id)} Person wechseln</button><button class="knopf klein rot" id="zuruecksetzen">Vorschau zurücksetzen</button></div>` : ""}
     <p class="hinweis">Urlaubskarte · Version ${esc(VERSION.slice(0, 8))}</p>`;
   binden($("#ich"));
@@ -863,6 +921,16 @@ function familieHtml() {
       <span><span class="z-name">${esc(P(m.person)?.name)}${m.person === ich.id ? " (du)" : ""}</span></span>
       <button class="knopf klein" data-link="${m.person}">Link</button></div>`).join("")}</div>
     <p class="hinweis" style="margin-top:8px">Jeder hat einen eigenen Link: Ausweis und Zugang zugleich, ohne Passwort. Nur privat verschicken.</p></section>`;
+}
+/* Event-Watcher: ein Ausfall muss auffallen (Mosakeneats-Lehre: eine Woche stiller Fehlschlag). */
+function watcherHtml() {
+  const w = welt.watcher;
+  if (!w) return "";
+  const stunden = Math.round((Date.now() - Date.parse(w.zeit)) / 36e5);
+  const alt = stunden > 48;
+  const kaputt = w.fehler > 0 || alt;
+  return `<section class="box" style="${kaputt ? "outline:2px solid var(--rot);outline-offset:-2px" : ""}"><b>${kaputt ? "⚠️" : "✓"} Event-Watcher</b>
+    <span class="hinweis">Letzter Lauf vor ${stunden} Std. · ${w.neu} neue Events${w.fehler ? ` · ${w.fehler} Fehler` : ""}${alt ? " · seit über 2 Tagen kein Lauf" : ""}</span></section>`;
 }
 function linkBlatt(pid) {
   const p = P(pid); if (!p?.token) return toast("Für diese Person ist kein Link da.");
@@ -1173,6 +1241,188 @@ function naKarte() {
   });
 }
 
+/* ---------- Entdecken: recherchierte Tipps (Vorschläge mit Quelle), Filter, „In der Nähe“ ---------- */
+let entdeckenAn = false, preisFilter = null, naheTreffer = [];
+const merkmale = new Set();
+const ab18An = () => !!speicher.lesen("ab18:" + ich?.id, false);
+const katalog = () => (welt.entdecken || []).filter((t) => REG[t.ziel] && (ab18An() || !t.ab18));
+const merkmalePassen = (t) => [...merkmale].every((m) => (m === "events" ? t.art === "event" : (t.tags || []).includes(m))) && (!preisFilter || t.preis === preisFilter);
+/* Events: festes Datum aus der Quelle oder Rhythmus („jeden Samstag“). Nichts wird geraten. */
+const WOCHENTAGE = [[0, "sonntag|sonntags|sunday|sundays|sun|so"], [1, "montag|montags|monday|mondays|mon|mo"], [2, "dienstag|dienstags|tuesday|tuesdays|tue|di"],
+  [3, "mittwoch|mittwochs|wednesday|wednesdays|wed|mi"], [4, "donnerstag|donnerstags|thursday|thursdays|thu|do"], [5, "freitag|freitags|friday|fridays|fri|fr"], [6, "samstag|samstags|saturday|saturdays|sat|sa"]];
+function wochentage(text) {
+  const w = String(text || "").toLowerCase();
+  return WOCHENTAGE.filter(([, namen]) => new RegExp(`(^|[^a-zäöü])(${namen})([^a-zäöü]|$)`).test(w)).map(([i]) => i);
+}
+const taeglich = (t) => /täglich|taeglich|daily|every ?day|jeden tag|nightly|jede nacht/i.test(t.wiederkehrend || "");
+function eventAmTag(t, d, mitTaeglich = false) {
+  if (t.art !== "event") return false;
+  const s = iso(d);
+  if (t.datum_von) return s >= t.datum_von && s <= (t.datum_bis || t.datum_von);
+  if (taeglich(t)) return mitTaeglich;
+  return wochentage(t.wiederkehrend).includes(d.getDay());
+}
+function terminText(t) {
+  if (t.art !== "event") return "";
+  if (t.datum_von) return "📅 " + tagText(t.datum_von) + (t.datum_bis && t.datum_bis !== t.datum_von ? "–" + tagText(t.datum_bis) : "") + (t.zeit ? " · " + t.zeit : "");
+  return t.wiederkehrend ? "🔁 " + t.wiederkehrend + (t.zeit ? " · " + t.zeit : "") : "📅 Termin vor Ort prüfen";
+}
+const tippsGefiltert = () => katalog().filter((t) => (!auswahl || t.ziel === auswahl) && (!katFilter || t.kategorie === katFilter) && merkmalePassen(t));
+const gemerkt = (t) => welt.eintraege.find((s) => s.aus === t.id && sichtbarFuerMich(s)) || null;
+const tippDist = (t) => (t.lat != null && REG[t.ziel] ? km(t, REG[t.ziel].hotel) : 999);
+function tippSortierung(a, b) {
+  const p = (t) => ((t.tags || []).includes("viral") ? 2 : 0) + ((t.tags || []).includes("geheimtipp") ? 1 : 0) + (t.geprueft === "beides" ? 1 : 0) + (t.lat != null ? 2 : 0);
+  return p(b) - p(a) || tippDist(a) - tippDist(b);
+}
+const tippEintrag = (t) => ({ ...t, stufe: "tipp", bild: null });
+function tippZeile(t) {
+  const sub = [terminText(t) || null, REG[t.ziel]?.name, t.gegend, t.preis, t.lat != null && REG[t.ziel] ? kmText(tippDist(t)) + " vom Hotel" : "ohne Punkt"].filter(Boolean).join(" · ");
+  return `<button class="zeile" data-tipp="${t.id}">${bildchen(tippEintrag(t))}<span><span class="z-name">${esc(t.name)}</span><span class="z-sub">${esc(sub)}</span></span><span class="rechts">${t.ab18 ? "18+" : ""}</span></button>`;
+}
+const tippZeilenBinden = (w) => $$("[data-tipp]", w).forEach((b) => (b.onclick = () => tippBlatt(b.dataset.tipp)));
+function entdeckenUmschalten() {
+  entdeckenAn = !entdeckenAn; aktiv = null; naheTreffer = [];
+  if (entdeckenAn && !auswahl) {
+    const naechstes = aktuelleRegion() || REIHE.find((r) => tagAus(r.hotel.von) >= heute) || REIHE[0];
+    auswahl = naechstes?.id || null;
+  }
+  if (entdeckenAn && !(welt.entdecken || []).length) toast(CLOUD ? "Die Tipps werden gerade gesammelt. Gleich nochmal schauen." : "In der Vorschau gibt es keine Tipps.");
+  alles(); zielen();
+}
+function tippStreifen() {
+  const l = tippsGefiltert().sort(tippSortierung), el = $("#streifen");
+  if (!l.length) {
+    el.innerHTML = `<div class="kachel leer"><span><b>Keine Tipps${katFilter ? " in dieser Kategorie" : ""}${auswahl && REG[auswahl] ? " in " + esc(REG[auswahl].name) : ""}.</b>${merkmale.size || preisFilter ? "Filter lockern oder anderes Ziel wählen." : "Anderes Ziel oder Kategorie wählen."}</span></div>`;
+    return;
+  }
+  const MAX = 40;
+  el.innerHTML = l.slice(0, MAX).map((t) => `<button class="kachel" data-tipp="${t.id}">${bildchen(tippEintrag(t))}<span class="k-text"><span class="k-name">${esc(t.name)}</span>
+    <span class="k-sub">${t.art === "event" ? `<span class="plan">${esc(terminText(t))}</span>` : `<span>${esc(KURZNAME[t.kategorie] || katName(t.kategorie))}</span>`}${t.preis ? `<span>${esc(t.preis)}</span>` : ""}${t.lat != null ? `<span>${kmText(tippDist(t))}</span>` : ""}${(t.tags || []).includes("viral") ? "<span>📱</span>" : ""}</span></span></button>`).join("")
+    + `<button class="kachel leer" id="alle-tipps"><span><b>Alle ${l.length} als Liste ›</b>sortiert nach viral, geprüft und Nähe</span></button>`;
+  $$(".kachel[data-tipp]", el).forEach((b) => (b.onclick = () => { const t = katalog().find((x) => x.id === b.dataset.tipp); if (t?.lat != null && karte) karte.flyTo([t.lat, t.lng], Math.max(karte.getZoom(), 15), { duration: 0.6 }); tippBlatt(b.dataset.tipp); }));
+  $("#alle-tipps").onclick = () => tippListe();
+}
+function tippListe() {
+  const l = tippsGefiltert().sort(tippSortierung);
+  const gruppen = DATEN.kategorien.map((k) => [k, l.filter((t) => t.kategorie === k.id)]).filter(([, x]) => x.length);
+  const d = oeffnen(kopf(`✨ ${l.length} Tipps${auswahl && REG[auswahl] ? " · " + esc(REG[auswahl].name) : ""}`) + `<div class="s-teil">
+    ${gruppen.map(([k, x]) => `<section><h3 class="abschnitt">${emoji(k.id)} ${esc(k.name)} <span class="pill">${x.length}</span></h3><div class="liste">${x.map(tippZeile).join("")}</div></section>`).join("")}
+    <p class="hinweis">Recherchiert aus Reiseführern, Blogs und Listen zu TikTok- und Instagram-Hypes. Jeder Tipp ist ein Vorschlag mit Quelle; Öffnungszeiten vorher in Google Maps prüfen.</p></div>`);
+  tippZeilenBinden(d);
+}
+function tippBlatt(id) {
+  const t = katalog().find((x) => x.id === id) || (welt.entdecken || []).find((x) => x.id === id); if (!t) return;
+  const r = REG[t.ziel], schon = gemerkt(t);
+  const maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(t.lat != null ? `${t.name} ${t.lat},${t.lng}` : t.maps_suche || `${t.name}, ${t.gegend || r?.name || ""}`);
+  const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
+  const d = oeffnen(`${titelbild(tippEintrag(t))}
+    <div class="s-kopf"><h2>${esc(t.name)}</h2><button class="zu" aria-label="Schließen">✕</button></div>
+    <div class="s-teil">
+      <div class="info">${emoji(t.kategorie)} ${esc(katName(t.kategorie))}${t.gegend ? " · " + esc(t.gegend) : ""}${r ? " · " + esc(r.name) : ""}${t.lat != null && r ? " · " + kmText(tippDist(t)) + " vom Hotel" : ""}${t.preis ? " · " + esc(t.preis) : ""}</div>
+      ${t.art === "event" ? `<div><span class="pill plan">${esc(terminText(t))}</span></div>` : ""}
+      ${t.kurz ? `<p class="text">${esc(t.kurz)}</p>` : ""}
+      ${t.warum ? `<div class="satz"><span class="ki">✨ Warum</span> ${esc(t.warum)}</div>` : ""}
+      ${(t.tags || []).length ? `<div class="merkmale">${t.tags.filter((m) => m !== "ab18").map((m) => `<span>${esc(merkmalName(m))}</span>`).join("")}${t.ab18 ? "<span>18+</span>" : ""}</div>` : ""}
+      ${schon ? `<div class="box" style="background:var(--flaeche-2)"><b>Schon auf eurer Karte</b><button class="knopf klein" id="t-offen">Ansehen</button></div>`
+        : `<div class="reihe voll">${t.ab18 ? `<button class="knopf akzent" data-merk="privat">🔒 Für mich merken</button>` : `<button class="knopf akzent" data-merk="idee">❤️ Merken für alle</button><button class="knopf" data-merk="privat">🔒 Nur für mich</button>`}</div>`}
+      <div class="reihe"><a class="knopf klein" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">🗺️ Google Maps</a></div>
+      <p class="quelle">Quelle: ${t.quellen.map((q) => `<a href="${esc(q)}" target="_blank" rel="noopener noreferrer">${esc(host(q))}</a>`).join(", ")} · ${t.geprueft === "beides" ? "Quelle geprüft, Punkt aus OpenStreetMap" : t.geprueft === "karte" ? "Punkt aus OpenStreetMap" : "Quelle geprüft, Punkt noch offen"}. Recherche-Vorschlag, vor Ort Öffnungszeiten prüfen.</p>
+    </div>`);
+  $$("[data-merk]", d).forEach((b) => (b.onclick = () => tippMerken(t, b.dataset.merk)));
+  $("#t-offen", d)?.addEventListener("click", () => detail(schon.id));
+}
+function tippMerken(t, stufe) {
+  if (!reise) return;
+  const vorschlag = { quelle: "assistent", bestaetigt: ich.id };
+  const mitPunkt = t.lat != null && REG[t.ziel];
+  const s = neuerEintrag({ stufe: mitPunkt ? stufe : "eingang", name: t.name, kategorie: t.kategorie, beschreibung: t.kurz || "", region: t.ziel,
+    lat: mitPunkt ? t.lat : null, lng: mitPunkt ? t.lng : null, quelle_url: t.quellen[0] || null, aus: t.id,
+    herkunft: { name: vorschlag, kategorie: vorschlag, beschreibung: vorschlag, ort: { quelle: "auto", bestaetigt: ich.id } } });
+  if (mitPunkt && stufe === "idee") (s.stimmen ||= {})[ich.id] = "ja";
+  sichern(); alles();
+  if (!mitPunkt) { neuZustand = null; toast("Gemerkt · bitte noch den Ort setzen"); return neuBlatt(s.id); }
+  schliessen(); toast(stufe === "idee" ? "Gemerkt · alle sehen es" : "Gemerkt · nur für dich");
+}
+function filterBlatt() {
+  const zeichne = () => {
+    const d = oeffnen(kopf("Filter") + `<div class="s-teil">
+      <span class="label">Was soll es sein?</span>
+      <div class="wahl" id="f-merk">${MERKMALE.map(([k, n]) => `<button type="button" data-m="${k}" aria-pressed="${merkmale.has(k)}">${esc(n)}</button>`).join("")}</div>
+      <span class="label">Preis</span>
+      <div class="wahl" id="f-preis">${["gratis", "€", "€€", "€€€"].map((x) => `<button type="button" data-p="${x}" aria-pressed="${preisFilter === x}">${x}</button>`).join("")}</div>
+      <label class="schalter"><span><b>18+ zeigen</b><br><span class="hinweis">Nachtleben für Erwachsene. Nur auf diesem Gerät, für dich. Gemerktes landet unter „Nur für mich“.</span></span><input type="checkbox" id="f-18" ${ab18An() ? "checked" : ""}></label>
+      <div class="reihe voll"><button class="knopf voll" id="f-ok">${tippsGefiltert().length} Tipps zeigen</button><button class="knopf" id="f-weg">Zurücksetzen</button></div></div>`);
+    $$("[data-m]", d).forEach((b) => (b.onclick = () => { merkmale.has(b.dataset.m) ? merkmale.delete(b.dataset.m) : merkmale.add(b.dataset.m); zeichne(); }));
+    $$("[data-p]", d).forEach((b) => (b.onclick = () => { preisFilter = preisFilter === b.dataset.p ? null : b.dataset.p; zeichne(); }));
+    $("#f-18", d).onchange = (ev) => { speicher.schreiben("ab18:" + ich.id, ev.target.checked); zeichne(); };
+    $("#f-ok", d).onclick = () => { schliessen(); alles(); };
+    $("#f-weg", d).onclick = () => { merkmale.clear(); preisFilter = null; zeichne(); };
+  };
+  zeichne();
+}
+/* „In der Nähe“: live aus OpenStreetMap (Overpass), nichts wird gespeichert, bis jemand „Merken“ tippt. */
+const NAHE = [
+  ["massage", "💆", "Massage", ['nwr["shop"="massage"]', 'nwr["amenity"="spa"]', 'nwr["leisure"="spa"]'], "wellness"],
+  ["essen", "🍜", "Essen", ['nwr["amenity"~"^(restaurant|fast_food|food_court)$"]'], "essen"],
+  ["cafe", "☕", "Café", ['nwr["amenity"="cafe"]'], "essen"],
+  ["bar", "🍸", "Bar & Club", ['nwr["amenity"~"^(bar|pub|nightclub)$"]'], "nightlife"],
+  ["markt", "🛒", "Supermarkt & 7-Eleven", ['nwr["shop"~"^(supermarket|convenience)$"]'], "praktisch"],
+  ["apotheke", "💊", "Apotheke", ['nwr["amenity"="pharmacy"]', 'nwr["shop"="chemist"]'], "praktisch"],
+  ["atm", "🏧", "Geldautomat", ['nwr["amenity"="atm"]'], "praktisch"],
+  ["waesche", "🧺", "Wäscherei", ['nwr["shop"~"^(laundry|dry_cleaning)$"]'], "praktisch"],
+  ["roller", "🛵", "Roller-Verleih", ['nwr["amenity"="motorcycle_rental"]', 'nwr["shop"="motorcycle_rental"]', 'nwr["rental"~"motorcycle|scooter"]'], "praktisch"],
+  ["arzt", "🏥", "Arzt & Klinik", ['nwr["amenity"~"^(clinic|hospital|doctors)$"]'], "praktisch"],
+];
+function naheBlatt() {
+  const d = oeffnen(kopf("📍 In der Nähe") + `<div class="s-teil"><p class="hinweis">Sucht live in OpenStreetMap rund um die Mitte der Karte (1,5 km). Braucht Netz.</p>
+    <div class="wahl">${NAHE.map(([k, em, n]) => `<button type="button" data-nahe="${k}">${em} ${esc(n)}</button>`).join("")}</div>
+    ${naheTreffer.length ? `<button class="knopf klein leise" id="nahe-weg">Treffer von der Karte nehmen</button>` : ""}</div>`);
+  $$("[data-nahe]", d).forEach((b) => (b.onclick = () => naheSuchen(NAHE.find((x) => x[0] === b.dataset.nahe))));
+  $("#nahe-weg", d)?.addEventListener("click", () => { naheTreffer = []; schliessen(); karteZeichnen(); });
+}
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+async function naheSuchen([key, em, name, abfragen, kat]) {
+  if (!karte) return;
+  if (karte.getZoom() < 12) { schliessen(); toast("Bitte erst näher heranzoomen"); return; }
+  const c = karte.getCenter(), um = `(around:1500,${c.lat.toFixed(5)},${c.lng.toFixed(5)})`;
+  const q = `[out:json][timeout:20];(${abfragen.map((a) => a + um + ";").join("")});out center 80;`;
+  oeffnen(`<div class="griff"></div><div class="ladend"><span class="kreisel"></span><span>Suche ${esc(name)} in der Nähe …</span></div>`);
+  try {
+    let j = null;
+    for (const server of OVERPASS) {  // öffentliche Server sind oft überlastet: der Reihe nach probieren
+      try {
+        const res = await fetch(server, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } });
+        if (res.ok) { j = await res.json(); if (Array.isArray(j.elements)) break; }
+      } catch (err) { console.warn("Overpass", server, err); }
+      j = null;
+    }
+    if (!j) throw new Error("Kein Overpass-Server erreichbar");
+    naheTreffer = j.elements.map((x) => ({ name: x.tags?.["name:en"] || x.tags?.name || name, lat: x.lat ?? x.center?.lat, lng: x.lon ?? x.center?.lon,
+      zeiten: x.tags?.opening_hours || "", emoji: em, kat, art: name })).filter((x) => x.lat != null)
+      .map((x) => ({ ...x, d: km(x, { lat: c.lat, lng: c.lng }) })).sort((a, b) => a.d - b.d).slice(0, 60);
+    karteZeichnen();
+    if (!naheTreffer.length) { schliessen(); toast(`Kein ${name} in 1,5 km gefunden`); return; }
+    const d = oeffnen(kopf(`${em} ${naheTreffer.length}× ${esc(name)}`) + `<div class="s-teil"><div class="liste">${naheTreffer.map((n, i) => `<button class="zeile" data-n="${i}"><span class="bildchen" style="font-size:22px">${n.emoji}</span><span><span class="z-name">${esc(n.name)}</span><span class="z-sub">${kmText(n.d)}${n.zeiten ? " · " + esc(n.zeiten) : ""}</span></span><span class="rechts">›</span></button>`).join("")}</div>
+      <p class="hinweis">Daten: OpenStreetMap-Mitwirkende. Nicht alles ist eingetragen, und Öffnungszeiten können veraltet sein.</p></div>`);
+    $$("[data-n]", d).forEach((b) => (b.onclick = () => naheOrtBlatt(naheTreffer[+b.dataset.n])));
+  } catch (err) { console.error(err); schliessen(); toast("Die Suche geht gerade nicht, wahrscheinlich kein Netz"); }
+}
+function naheOrtBlatt(n) {
+  const r = naechsteRegion(n), passt_ = r && grad(n, r) <= 0.6;
+  const d = oeffnen(kopf(`${n.emoji} ${esc(n.name)}`) + `<div class="s-teil"><div class="info">${esc(n.art)} · ${kmText(n.d ?? 0)} von der Kartenmitte${n.zeiten ? " · " + esc(n.zeiten) : ""}</div>
+    <div class="reihe"><a class="knopf klein" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(n.name + " " + n.lat + "," + n.lng)}" target="_blank" rel="noopener noreferrer">🗺️ Google Maps</a>
+    <a class="knopf klein" href="https://www.google.com/maps/dir/?api=1&destination=${n.lat},${n.lng}" target="_blank" rel="noopener noreferrer">🧭 Route</a></div>
+    ${passt_ ? `<div class="reihe voll"><button class="knopf akzent" data-m="idee">❤️ Merken für alle</button><button class="knopf" data-m="privat">🔒 Nur für mich</button></div>` : `<p class="hinweis">Liegt außerhalb eurer Ziele, deshalb nicht merkbar.</p>`}
+    <p class="quelle">Aus OpenStreetMap. Vor Ort prüfen.</p></div>`);
+  $$("[data-m]", d).forEach((b) => (b.onclick = () => {
+    const h = { quelle: "auto", bestaetigt: ich.id };
+    const s = neuerEintrag({ stufe: b.dataset.m, name: n.name, kategorie: n.kat, beschreibung: n.zeiten ? "Öffnungszeiten laut OpenStreetMap: " + n.zeiten : "", region: r.id, lat: n.lat, lng: n.lng,
+      herkunft: { name: h, kategorie: h, ort: h, beschreibung: h } });
+    if (b.dataset.m === "idee") (s.stimmen ||= {})[ich.id] = "ja";
+    sichern(); schliessen(); alles(); toast(b.dataset.m === "idee" ? "Gemerkt · alle sehen es" : "Gemerkt · nur für dich");
+  }));
+}
+
 /* ---------- Suche ---------- */
 function suche() {
   const d = oeffnen(kopf("Suchen") + `<div class="s-teil"><input class="eingabe" id="such-q" type="search" placeholder="z. B. Rooftop, Tempel, Mango" autocomplete="off"><div id="such-erg"></div></div>`);
@@ -1181,9 +1431,11 @@ function suche() {
     const t = q.value.trim().toLowerCase();
     if (!t) { $("#such-erg").innerHTML = `<p class="hinweis">Sucht in Namen, Notizen, Texten aus den Beiträgen, Kategorien und Zielen.</p>`; return; }
     const treffer = alleMeine().filter((s) => [s.name, s.beschreibung, s.quelle_text, katName(s.kategorie), REG[s.region]?.name].join(" ").toLowerCase().includes(t)).sort(sortierung);
-    $("#such-erg").innerHTML = (treffer.length ? `<div class="liste">${treffer.map((s) => zeileHtml(s)).join("")}</div>` : `<p class="leer">Noch nichts davon auf der Karte.</p>`)
+    const tippTreffer = katalog().filter((x) => !gemerkt(x) && [x.name, x.gegend, x.kurz, x.warum, katName(x.kategorie), REG[x.ziel]?.name, ...(x.tags || []).map(merkmalName)].join(" ").toLowerCase().includes(t)).sort(tippSortierung).slice(0, 40);
+    $("#such-erg").innerHTML = (treffer.length ? `<div class="liste">${treffer.map((s) => zeileHtml(s)).join("")}</div>` : `<p class="leer">Noch nichts davon auf eurer Karte.</p>`)
+      + (tippTreffer.length ? `<h3 class="abschnitt" style="margin:16px 0 8px">✨ Aus Entdecken</h3><div class="liste">${tippTreffer.map(tippZeile).join("")}</div>` : "")
       + `<button class="knopf voll" id="such-neu" style="margin-top:12px;width:100%">＋ „${esc(q.value.trim())}“ hinzufügen</button>`;
-    binden($("#such-erg"));
+    binden($("#such-erg")); tippZeilenBinden($("#such-erg"));
     $("#such-neu").onclick = () => einwerfen(q.value.trim());
   };
   q.oninput = run; run(); setTimeout(() => q.focus(), 250);
