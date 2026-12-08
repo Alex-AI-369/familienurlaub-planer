@@ -139,6 +139,8 @@ h1.gross { margin: 0; font-size: 32px; font-weight: 800; line-height: 1.1; lette
 h3.abschnitt { margin: 0 0 10px; font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
 .leer { color: var(--tinte-2); margin: 0; }
 .hinweis { font-size: 13.5px; color: var(--tinte-2); margin: 0; }
+.infos { display: grid; gap: 5px; font-size: 14.5px; line-height: 1.35; }
+.infos a { color: var(--plan); text-decoration: underline; text-underline-offset: 2px; }
 .fehlt { color: var(--akzent); font-weight: 700; }
 .liste { background: var(--flaeche); border-radius: var(--r); overflow: hidden; }
 .zeile { width: 100%; display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; padding: 10px 14px; background: none;
@@ -295,7 +297,7 @@ dialog.blatt[open] { animation: hoch .22s ease-out; }
 <script>
 const DATEN = {"_hinweis":"Einzige Datenquelle. index.html wird daraus gebaut (tools/bauen.py), nie von Hand bearbeiten. ALLES mit platzhalter=true ist erfunden: Die Platzhalter-Ziele liegen absichtlich in Österreich, damit sie niemand für die echte Reise hält.","reise":{"titel":"Familienurlaub","platzhalter":true},"kategorien":[{"id":"essen","name":"Essen"},{"id":"nightlife","name":"Nightlife"},{"id":"tempel","name":"Tempel"},{"id":"sehenswert","name":"Sehenswürdigkeiten"},{"id":"erleben","name":"Erleben"},{"id":"wellness","name":"Massage & Wellness"},{"id":"shopping","name":"Shopping & Märkte"},{"id":"praktisch","name":"Praktisch"}],"personen":[{"id":"pa","name":"Person A","token":null,"platzhalter":true},{"id":"pb","name":"Person B","token":null,"platzhalter":true},{"id":"pc","name":"Person C","token":null,"platzhalter":true},{"id":"pd","name":"Person D","token":null,"platzhalter":true}],"regionen":[{"id":"r1","name":"Ziel 1","lat":48.2082,"lng":16.3738,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.2005,"lng":16.369,"von":"2026-10-12","bis":"2026-10-16"},"platzhalter":true},{"id":"r2","name":"Ziel 2","lat":48.3069,"lng":14.2858,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.303,"lng":14.29,"von":"2026-10-16","bis":"2026-10-20"},"platzhalter":true},{"id":"r3","name":"Ziel 3","lat":47.8095,"lng":13.055,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.805,"lng":13.042,"von":"2026-10-20","bis":"2026-10-25"},"platzhalter":true},{"id":"r4","name":"Ziel 4","lat":47.2692,"lng":11.4041,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.265,"lng":11.395,"von":"2026-10-25","bis":"2026-10-29"},"platzhalter":true},{"id":"r5","name":"Ziel 5","lat":47.0707,"lng":15.4395,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.067,"lng":15.43,"von":"2026-10-29","bis":"2026-11-02"},"platzhalter":true}],"spots":[{"id":"s-b01","region":"r1","kategorie":"essen","name":"Beispiel: Nudelstand","beschreibung":"Platzhalter. Ein Fixpunkt: von der Familie abgestimmt, mit Termin.","stufe":"fix","termin":{"datum":"2026-10-13","zeit":"19:00"},"quelle_url":null,"von":"pa","lat":48.21,"lng":16.378,"stimmen":{"pa":"ja","pb":"ja","pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b02","region":"r1","kategorie":"tempel","name":"Beispiel: Tempel am Hang","beschreibung":"Platzhalter. Eine Idee zur Abstimmung. Kategorie und Ort hat die Automatik vorgeschlagen, deshalb gestrichelt.","stufe":"idee","termin":null,"quelle_url":null,"von":"pb","lat":48.215,"lng":16.36,"stimmen":{"pb":"ja","pc":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pb"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b03","region":"r1","kategorie":"praktisch","name":"Beispiel: Rollerverleih","beschreibung":"Platzhalter. Person A fragt nur Person C: machen wir das zu zweit?","stufe":"idee","termin":null,"quelle_url":null,"von":"pa","lat":48.196,"lng":16.382,"stimmen":{"pa":"ja"},"herkunft":{"name":{"quelle":"hand","von":"pa"},"beschreibung":{"quelle":"hand","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":["pa","pc"]},{"id":"s-b04","region":"r2","kategorie":"nightlife","name":"Beispiel: Bar am Wasser","beschreibung":"Platzhalter. Nur für Person A: selbst auf Instagram gesehen, nicht abgestimmt.","stufe":"privat","termin":null,"quelle_url":null,"von":"pa","lat":48.31,"lng":14.295,"stimmen":{},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b05","region":"r3","kategorie":"sehenswert","name":"Beispiel: Aussichtspunkt","beschreibung":"Platzhalter.","stufe":"fix","termin":{"datum":"2026-10-22","zeit":null},"quelle_url":null,"von":"pd","lat":47.795,"lng":13.047,"stimmen":{"pa":"ja","pb":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b06","region":"r3","kategorie":"essen","name":"Beispiel: Markt am Abend","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pc","lat":47.8,"lng":13.04,"stimmen":{"pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pc"},"beschreibung":{"quelle":"beitrag","von":"pc"},"kategorie":{"quelle":"hand","von":"pc"},"ort":{"quelle":"hand","von":"pc"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b07","region":"r4","kategorie":"sehenswert","name":"Beispiel: Wasserfall","beschreibung":"Platzhalter. Ein Beitrag, bei dem die Automatik nur rät: wartet auf Bestätigung.","stufe":"vorschlag","termin":null,"quelle_url":null,"von":"pb","lat":47.28,"lng":11.42,"stimmen":{},"herkunft":{"name":{"quelle":"auto"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b08","region":"r5","kategorie":"nightlife","name":"Beispiel: Rooftop-Bar","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pd","lat":47.073,"lng":15.442,"stimmen":{"pd":"ja","pa":"ja","pb":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":"alle"}],"pinnwand":[{"id":"t-b01","titel":"Beispiel: Was man im Supermarkt kaufen muss","text":"Platzhalter. So landet ein Tipp ohne festen Ort hier, zum Beispiel die Snack-Liste aus einem TikTok.","von":"pc","region":null,"quelle_url":null,"herkunft":{"titel":{"quelle":"beitrag","von":"pc"},"text":{"quelle":"beitrag","von":"pc"}},"platzhalter":true}],"checkliste":{"punkte":[{"id":"c-pass","text":"Reisepass gültig","hinweis":"Nötige Restlaufzeit je Land prüfen [ungeprüft]"},{"id":"c-einreise","text":"Einreise / Visum geklärt","hinweis":"Regeln je Ziel-Land prüfen [ungeprüft]"},{"id":"c-fuehrerschein","text":"Internationaler Führerschein","hinweis":"Nur wer Roller oder Auto fahren will"},{"id":"c-versicherung","text":"Reiseversicherung","hinweis":null},{"id":"c-karte","text":"Bankkarte fürs Ausland freigeschaltet","hinweis":null}],"erledigt":{"c-pass":["pa","pb"],"c-versicherung":["pa"]}},"entdecken":[{"id":"t-b01","ziel":"r1","name":"Beispiel-Tipp: Rooftop mit Aussicht","gegend":"Platzhalter","kategorie":"nightlife","tags":["abends","schick","sonnenuntergang"],"preis":"€€€","kurz":"Platzhalter. So sieht ein recherchierter Tipp aus.","warum":"Platzhalter: viral wegen der Aussicht","quellen":["https://example.org/platzhalter"],"lat":48.2065,"lng":16.373,"maps_suche":null,"ab18":false,"geprueft":"beides"},{"id":"t-b02","ziel":"r1","name":"Beispiel-Tipp: Thai-Massage","gegend":"Platzhalter","kategorie":"wellness","tags":["drinnen","guenstig","ruhig"],"preis":"€","kurz":"Platzhalter für eine seriöse Massage.","warum":"Platzhalter: oft empfohlen","quellen":["https://example.org/platzhalter"],"lat":48.1965,"lng":16.376,"maps_suche":null,"ab18":false,"geprueft":"karte"},{"id":"t-b03","ziel":"r1","name":"Beispiel-Tipp: Kochkurs","gegend":"Platzhalter","kategorie":"erleben","tags":["drinnen","familie","viral"],"preis":"€€","kurz":"Platzhalter für eine Aktivität bei Regen.","warum":"Platzhalter: Geheimtipp","quellen":["https://example.org/platzhalter"],"lat":null,"lng":null,"maps_suche":null,"ab18":false,"geprueft":"quelle"}]};
 const CLOUD = {"url":"https://rcgzzrwxodkfujsikxow.supabase.co","publishableKey":"sb_publishable_aaozgATu50NvdnfMuSP3Nw_-xlEwmJR","kurzbefehl":""};
-const VERSION = "4c4fb0d8f3";
+const VERSION = "69642b2bc5";
 const MODUS = "familie"; // "vorschau": Personenwechsel ohne Link erlaubt; "familie": nur per persönlichem Link
 
 /* ---------- Grundlagen ---------- */
@@ -414,7 +416,7 @@ async function cloudLaden(neuZeichnen = false) {
     cloudClient.from("reisen").select("id,titel,erstellt"),
     cloudClient.from("mitglieder").select("id,reise_id,name,farbe,rolle,widerrufen,erstellt"),
     cloudClient.from("ziele").select("id,reise_id,name,lat,lng,hotel_name,hotel_adresse,hotel_lat,hotel_lng,von,bis,erstellt").order("von"),
-    cloudClient.from("eintraege").select("id,reise_id,ziel_id,art,kategorie,name,beschreibung,lat,lng,stufe,geteilt_mit,termin_datum,termin_zeit,quelle_url,von,herkunft,bild_url,quelle_text,aus_entdecken,erstellt,geaendert"),
+    cloudClient.from("eintraege").select("id,reise_id,ziel_id,art,kategorie,name,beschreibung,lat,lng,stufe,geteilt_mit,termin_datum,termin_zeit,quelle_url,von,herkunft,bild_url,quelle_text,aus_entdecken,hinweis,oeffnungszeiten,adresse,webseite,telefon,erstellt,geaendert"),
     cloudClient.from("stimmen").select("eintrag_id,mitglied_id,wert,geaendert"),
     cloudClient.from("kommentare").select("id,eintrag_id,mitglied_id,text,erstellt").order("erstellt"),
     cloudClient.from("checkliste_punkte").select("id,reise_id,text,hinweis,reihenfolge").order("reihenfolge"),
@@ -447,6 +449,7 @@ async function cloudLaden(neuZeichnen = false) {
     name: e.name, beschreibung: e.beschreibung || "", lat: e.lat, lng: e.lng, stufe: e.stufe,
     geteilt_mit: e.geteilt_mit, termin: e.termin_datum ? { datum: e.termin_datum, zeit: e.termin_zeit?.slice(0, 5) || null } : null,
     quelle_url: e.quelle_url, von: e.von, herkunft: e.herkunft || {}, erstellt: e.erstellt, bild: e.bild_url || null, quelle_text: e.quelle_text || null, aus: e.aus_entdecken || null,
+    hinweis: e.hinweis || null, zeiten: e.oeffnungszeiten || null, adresse: e.adresse || null, web: e.webseite || null, tel: e.telefon || null,
     geaendert: e.geaendert, stimmen: stimmenJe.get(e.id) || {}, kommentare: kommentareJe.get(e.id) || [],
   }));
   const tipps = eintraege.filter((e) => e.art === "tipp").map((e) => ({
@@ -500,6 +503,7 @@ async function cloudSpeichern() {
       name: e.name, beschreibung: e.beschreibung || null, lat: e.lat, lng: e.lng, stufe: e.stufe,
       geteilt_mit: e.geteilt_mit || null, termin_datum: e.termin?.datum || null, termin_zeit: e.termin?.zeit || null,
       quelle_url: e.quelle_url || null, von: e.von, herkunft: e.herkunft || {}, bild_url: e.bild || null, quelle_text: e.quelle_text || null, aus_entdecken: e.aus || null,
+      hinweis: e.hinweis || null, oeffnungszeiten: e.zeiten || null, adresse: e.adresse || null, webseite: e.web || null, telefon: e.tel || null,
     })).concat(lokaleTipps.map((t) => ({
       id: t.id, reise_id: t.reise, ziel_id: t.region || null, art: "tipp", kategorie: null,
       name: t.titel, beschreibung: t.text || null, lat: null, lng: null, stufe: "fix", geteilt_mit: null,
@@ -956,13 +960,35 @@ function hotelBlatt(r) {
   const d = oeffnen(`<div class="griff"></div><div class="s-kopf"><span class="pin-hotel">🏨</span><h2>${esc(r.hotel.name)}</h2><button class="zu" aria-label="Schließen">✕</button></div>
     <div class="s-teil"><div class="info">${i + 1}. ${esc(r.name)} · ${spanne(r.hotel)} · ${naechte(r.hotel)} Nächte · ${esc(zeitText(r))}</div>
     ${r.hotel.adresse ? `<p class="hinweis">${esc(r.hotel.adresse)}</p>` : ""}
-    <div class="reihe"><a class="knopf klein" href="https://www.google.com/maps/search/?api=1&query=${r.hotel.lat},${r.hotel.lng}" target="_blank" rel="noopener noreferrer">🧭 Route</a>
+    <div class="reihe"><a class="knopf klein" href="${routeLink(r.hotel)}" target="_blank" rel="noopener noreferrer">🧭 Route</a>
       <button class="knopf klein" id="h-gegend">🗺️ Gegend zeigen</button>${istPlaner() ? `<button class="knopf klein" id="h-aendern">✏️ Ändern</button>` : ""}</div>
     <h3 class="abschnitt" style="margin:6px 0 0">Rund ums Hotel</h3>
     ${umkreis.length ? `<div class="liste">${umkreis.map(({ s, d: dd }) => zeileHtml(s, kmText(dd))).join("")}</div>` : `<p class="leer">Noch nichts in der Nähe.</p>`}</div>`);
   binden(d);
   $("#h-gegend", d).onclick = () => { auswahl = r.id; aktiv = null; schliessen(); zeigen("karte"); alles(); zielen(); };
   $("#h-aendern", d)?.addEventListener("click", () => zielDialog(r.id));
+}
+
+/* ---------- Mehr zum Ort: was der Server aus Beitrag und OpenStreetMap gezogen hat (Vorschlag, kann fehlen) ---------- */
+const OSM_TAGE = { Mo: "Mo", Tu: "Di", We: "Mi", Th: "Do", Fr: "Fr", Sa: "Sa", Su: "So", PH: "Feiertag" };
+const zeitenText = (z) => String(z || "").replace(/24\/7/g, "rund um die Uhr").replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/g, (m) => OSM_TAGE[m])
+  .replace(/\boff\b/g, "zu").replace(/;\s*/g, " · ").replace(/(\d)-(\d)|([A-Za-z])-([A-Za-z])/g, (m, a, b, c, d) => a ? `${a}–${b}` : `${c}–${d}`);
+// Google Maps mit Namen suchen: zeigt dort Öffnungszeiten, Fotos und Bewertungen. Route geht über den Punkt.
+function mapsSuche(s) {
+  const t = s.aus && (welt.entdecken || []).find((x) => x.id === s.aus);
+  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(t?.maps_suche || `${s.name}, ${REG[s.region]?.name || ""}`);
+}
+const routeLink = (p) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
+function infoTeil(s) {
+  const web = /^https?:\/\//.test(s.web || "") ? s.web : null;
+  const z = [
+    s.hinweis && `<div>💡 ${esc(s.hinweis)}</div>`,
+    s.zeiten && `<div>🕒 ${esc(zeitenText(s.zeiten))}</div>`,
+    s.adresse && `<div>📍 ${esc(s.adresse)}</div>`,
+    s.tel && `<div>📞 <a href="tel:${esc(s.tel.replace(/[^\d+]/g, ""))}">${esc(s.tel)}</a></div>`,
+    web && `<div>🌐 <a href="${esc(web)}" target="_blank" rel="noopener noreferrer">${esc(web.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "").slice(0, 40))}</a></div>`,
+  ].filter(Boolean);
+  return z.length ? `<div class="infos">${z.join("")}</div>` : "";
 }
 
 /* ---------- Ort ansehen ---------- */
@@ -985,6 +1011,7 @@ function detail(id, modus = null) {
     <div class="s-teil">
       <div class="info">${emoji(s.kategorie)} ${esc(katName(s.kategorie))}${r ? " · " + esc(r.name) : ""}${dist != null ? " · " + kmText(dist) + " vom Hotel" : ""}</div>
       ${s.beschreibung ? `<p class="text">${esc(s.beschreibung)}</p>` : ""}
+      ${infoTeil(s)}
       <div class="satz">${av(s.von)} ${mein ? "Von dir" : "Von " + esc(P(s.von)?.name)}${maschine ? ` · <span class="ki">✨ teils KI-Vorschlag</span>` : ""}</div>
       ${s.stufe === "fix" ? `<div><span class="pill plan">📅 Im Plan · ${s.termin?.datum ? tagText(s.termin.datum) + (s.termin.zeit ? " · " + esc(s.termin.zeit) : "") : "noch ohne Tag"}</span></div>` : ""}
       ${s.stufe === "privat" ? `<div><span class="pill">🔒 Nur für dich</span></div>` : `<div class="satz">${herzText}</div>`}
@@ -992,7 +1019,8 @@ function detail(id, modus = null) {
         ? `<button class="knopf akzent" data-x="teilen">Mit allen teilen</button>`
         : `<button class="knopf herz" data-x="herz" aria-pressed="${meinHerz(s)}">${meinHerz(s) ? "❤️" : "🤍"} Ich auch</button>`}
         <button class="knopf voll" data-x="plan">📅 ${s.stufe === "fix" ? "Tag ändern" : "In den Plan"}</button></div>`}
-      <div class="reihe">${s.lat != null ? `<a class="knopf klein" href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}" target="_blank" rel="noopener noreferrer">🧭 Route</a>` : ""}
+      <div class="reihe"><a class="knopf klein" href="${esc(mapsSuche(s))}" target="_blank" rel="noopener noreferrer">🗺️ Google Maps</a>
+        ${s.lat != null ? `<a class="knopf klein" href="${routeLink(s)}" target="_blank" rel="noopener noreferrer">🧭 Route</a>` : ""}
         ${s.quelle_url ? `<a class="knopf klein" href="${esc(s.quelle_url)}" target="_blank" rel="noopener noreferrer">▶︎ Original</a>` : ""}
         <button class="knopf klein" data-x="aendern">✏️ Ändern</button></div>
       ${mein || istPlaner() ? `<div class="reihe">${mein && s.stufe !== "privat" ? `<button class="knopf klein leise" data-x="privat">🔒 Nur für mich</button>` : ""}<button class="knopf klein rot" data-x="loeschen">Löschen</button></div>` : ""}
@@ -1062,10 +1090,36 @@ function ortTippen(id, danach) {
 
 /* ---------- Neu: prüfen und bestätigen ---------- */
 let neuZustand = null;
+/* Ortssuche im Neu-Blatt: zuerst die eigenen recherchierten Orte (haben schon einen Punkt), dann OpenStreetMap. */
+// Füllwörter: allgemeine plus die Wörter der eigenen Zielnamen (kommen aus den Daten, stehen nicht im öffentlichen Code).
+const SUCH_FUELL = new Set(["the", "and", "koh", "beach", "bar", "restaurant", "cafe", "von", "der", "die", "das", "und", "mit"]);
+const zerlegen = (q) => String(q || "").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
+const suchWoerter = (q) => { const ziele = new Set(REIHE.flatMap((r) => zerlegen(r.name))); return zerlegen(q).filter((w) => !SUCH_FUELL.has(w) && !ziele.has(w)); };
+function katalogTreffer(q, region) {
+  const w = suchWoerter(q); if (!w.length) return [];
+  return katalog().filter((t) => t.lat != null).map((t) => {
+    const n = suchWoerter(t.name).join(" "), zusammen = n.replace(/ /g, "");
+    return { t, wert: w.filter((x) => n.includes(x) || (x.length >= 6 && zusammen.includes(x))).length / w.length + (t.ziel === region ? 0.05 : 0) };
+  }).filter((x) => x.wert >= 0.5).sort((a, b) => b.wert - a.wert).slice(0, 4)
+    .map(({ t }) => ({ name: t.name, voll: "Aus Entdecken · " + (t.gegend || REG[t.ziel]?.name || ""), lat: t.lat, lng: t.lng, aus: t.id }));
+}
+async function ortSuchenMitKatalog(q, region) {
+  const eigene = katalogTreffer(q, region);
+  let osm = [];
+  try { osm = await ortSuchen(q, REG[region]?.hotel || null); } catch { if (!eigene.length) throw new Error("offline"); }
+  // Treffer, deren Name ein Suchwort enthält, nach oben; Straßen und Gegenden ohne Namensbezug nach unten.
+  const w = suchWoerter(q), passt = (o) => w.some((x) => suchWoerter(o.name).join(" ").includes(x));
+  osm = osm.filter((o) => !eigene.some((e) => km(e, o) < 0.1)).sort((a, b) => passt(b) - passt(a));
+  return [...eigene, ...osm].slice(0, 8);
+}
 function neuBlatt(id) {
   const s = eintrag(id); if (!s) return;
-  if (!neuZustand || neuZustand.id !== id) neuZustand = { id, name: s.herkunft?.name?.quelle === "leer" ? "" : s.name, kategorie: s.kategorie,
-    region: s.region || zielAusText([s.name, s.beschreibung, s.quelle_text].join(" "))?.id || (aktuelleRegion() || REIHE[0])?.id || null, treffer: null, suche: "" };
+  if (!neuZustand || neuZustand.id !== id) {
+    const region = s.region || zielAusText([s.name, s.beschreibung, s.quelle_text].join(" "))?.id || (aktuelleRegion() || REIHE[0])?.id || null;
+    // Fehlt der Punkt, gleich die passenden Orte aus Entdecken zeigen (lokal, ohne Netz).
+    const vorab = s.lat == null ? katalogTreffer(s.name, region) : [];
+    neuZustand = { id, name: s.herkunft?.name?.quelle === "leer" ? "" : s.name, kategorie: s.kategorie, region, treffer: vorab.length ? vorab : null, suche: "" };
+  }
   const z = neuZustand, r = REG[z.region];
   const fehlt = [!z.name.trim() && "Name", !z.kategorie && "Kategorie", s.lat == null && "Ort"].filter(Boolean);
   const d = oeffnen(`${titelbild({ ...s, kategorie: z.kategorie })}
@@ -1078,10 +1132,12 @@ function neuBlatt(id) {
         ? `<div class="reihe"><span>📍 ${esc(REG[s.region]?.name || "Punkt gesetzt")}${REG[s.region] ? " · " + kmText(km(s, REG[s.region].hotel)) + " vom Hotel" : ""}</span><button class="knopf klein" id="n-tippen">Verschieben</button></div>`
         : `<div class="wahl" id="n-ziel">${REIHE.map((x) => `<button type="button" data-z="${x.id}" aria-pressed="${x.id === z.region}">${esc(x.name)}</button>`).join("")}</div>
           <form class="reihe" id="n-such" style="flex-wrap:nowrap"><input class="eingabe" id="n-suche" placeholder="Ort suchen, z. B. Name des Lokals" value="${esc(z.suche || z.name)}" autocomplete="off"><button class="knopf klein voll" type="submit">Suchen</button></form>
-          ${z.treffer ? (z.treffer.length ? `<div class="liste">${z.treffer.map((t, i) => `<button class="zeile" data-t="${i}"><span class="bildchen" style="font-size:20px">📍</span><span><span class="z-name">${esc(t.name)}</span><span class="z-sub">${esc(t.voll)}</span></span><span class="rechts">${r ? kmText(km(t, r.hotel)) : ""}</span></button>`).join("")}</div>` : `<p class="hinweis">Nichts gefunden. Anders schreiben oder auf der Karte tippen.</p>`) : ""}
+          ${z.treffer ? (z.treffer.length ? `<div class="liste">${z.treffer.map((t, i) => `<button class="zeile" data-t="${i}"><span class="bildchen" style="font-size:20px">${t.aus ? "⭐" : "📍"}</span><span><span class="z-name">${esc(t.name)}</span><span class="z-sub">${esc(t.voll)}</span></span><span class="rechts">${r ? kmText(km(t, r.hotel)) : ""}</span></button>`).join("")}</div>` : `<p class="hinweis">Nichts gefunden. Anders schreiben oder auf der Karte tippen.</p>`) : ""}
           <button class="knopf klein" id="n-tippen">📍 Auf der Karte tippen</button>`}
+      ${infoTeil(s)}
       ${s.quelle_text ? `<p class="hinweis">Aus dem Beitrag: „${esc(s.quelle_text.slice(0, 220))}${s.quelle_text.length > 220 ? "…" : ""}“</p>` : ""}
-      ${s.quelle_url ? `<div><a class="knopf klein" href="${esc(s.quelle_url)}" target="_blank" rel="noopener noreferrer">▶︎ Original ansehen</a></div>` : ""}
+      <div class="reihe">${s.quelle_url ? `<a class="knopf klein" href="${esc(s.quelle_url)}" target="_blank" rel="noopener noreferrer">▶︎ Original ansehen</a>` : ""}
+        <a class="knopf klein" href="${esc(mapsSuche({ ...s, name: z.name || s.name, region: z.region }))}" target="_blank" rel="noopener noreferrer">🗺️ In Google Maps</a></div>
       ${fehlt.length ? `<p class="hinweis fehlt">Noch offen: ${fehlt.join(", ")}</p>` : ""}
       <div class="reihe voll"><button class="knopf akzent" id="n-alle" ${fehlt.length ? "disabled" : ""}>Für alle ✓</button><button class="knopf" id="n-ich" ${fehlt.length ? "disabled" : ""}>🔒 Nur für mich</button></div>
       <button class="knopf klein rot" id="n-weg">Verwerfen</button>
@@ -1093,13 +1149,14 @@ function neuBlatt(id) {
   $$("[data-t]", d).forEach((b) => (b.onclick = () => {
     nameLesen(); const t = z.treffer[+b.dataset.t], rr = naechsteRegion(t);
     if (!rr || grad(t, rr) > 0.6) return toast("Das liegt zu weit weg von euren Zielen");
+    if (t.aus) s.aus = t.aus;
     aendern(id, "ort", { lat: t.lat, lng: t.lng, region: rr.id }); z.region = rr.id; z.treffer = null; neuBlatt(id);
   }));
   $("#n-such", d)?.addEventListener("submit", async (ev) => {
     ev.preventDefault(); nameLesen();
     const q = $("#n-suche").value.trim(); if (!q) return;
     z.suche = q; ev.submitter && (ev.submitter.textContent = "…");
-    try { z.treffer = await ortSuchen(q, REG[z.region]?.hotel || null); } catch { z.treffer = []; toast("Suche geht gerade nicht, wahrscheinlich kein Netz"); }
+    try { z.treffer = await ortSuchenMitKatalog(q, z.region); } catch { z.treffer = []; toast("Suche geht gerade nicht, wahrscheinlich kein Netz"); }
     neuBlatt(id);
   });
   $("#n-tippen", d).onclick = () => { nameLesen(); if (z.region && !s.region) s.region = z.region; ortTippen(id, () => neuBlatt(id)); };
@@ -1313,7 +1370,8 @@ function tippListe() {
 function tippBlatt(id) {
   const t = katalog().find((x) => x.id === id) || (welt.entdecken || []).find((x) => x.id === id); if (!t) return;
   const r = REG[t.ziel], schon = gemerkt(t);
-  const maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(t.lat != null ? `${t.name} ${t.lat},${t.lng}` : t.maps_suche || `${t.name}, ${t.gegend || r?.name || ""}`);
+  // Mit Namen suchen, nicht mit Koordinaten: so zeigt Google den Eintrag mit Öffnungszeiten und Bewertungen.
+  const maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(t.maps_suche || `${t.name}, ${t.gegend || r?.name || ""}`);
   const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
   const d = oeffnen(`${titelbild(tippEintrag(t))}
     <div class="s-kopf"><h2>${esc(t.name)}</h2><button class="zu" aria-label="Schließen">✕</button></div>
@@ -1325,7 +1383,7 @@ function tippBlatt(id) {
       ${(t.tags || []).length ? `<div class="merkmale">${t.tags.filter((m) => m !== "ab18").map((m) => `<span>${esc(merkmalName(m))}</span>`).join("")}${t.ab18 ? "<span>18+</span>" : ""}</div>` : ""}
       ${schon ? `<div class="box" style="background:var(--flaeche-2)"><b>Schon auf eurer Karte</b><button class="knopf klein" id="t-offen">Ansehen</button></div>`
         : `<div class="reihe voll">${t.ab18 ? `<button class="knopf akzent" data-merk="privat">🔒 Für mich merken</button>` : `<button class="knopf akzent" data-merk="idee">❤️ Merken für alle</button><button class="knopf" data-merk="privat">🔒 Nur für mich</button>`}</div>`}
-      <div class="reihe"><a class="knopf klein" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">🗺️ Google Maps</a></div>
+      <div class="reihe"><a class="knopf klein" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">🗺️ Google Maps</a>${t.lat != null ? `<a class="knopf klein" href="${routeLink(t)}" target="_blank" rel="noopener noreferrer">🧭 Route</a>` : ""}</div>
       <p class="quelle">Quelle: ${t.quellen.map((q) => `<a href="${esc(q)}" target="_blank" rel="noopener noreferrer">${esc(host(q))}</a>`).join(", ")} · ${t.geprueft === "beides" ? "Quelle geprüft, Punkt aus OpenStreetMap" : t.geprueft === "karte" ? "Punkt aus OpenStreetMap" : "Quelle geprüft, Punkt noch offen"}. Recherche-Vorschlag, vor Ort Öffnungszeiten prüfen.</p>
     </div>`);
   $$("[data-merk]", d).forEach((b) => (b.onclick = () => tippMerken(t, b.dataset.merk)));
