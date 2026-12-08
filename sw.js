@@ -3,19 +3,22 @@
  * Muster aus Mosakeneats: getrennte Schubladen.
  *   shell  -> index.html, Manifest, Icon (eigene Dateien, VERSION-gebunden)
  *   fonts  -> Google Fonts (Stylesheet + Schriftdateien), ohne VERSION: Schriften ändern sich nicht
- *   runtime-> Leaflet von cdnjs (feste Version in der URL), ohne VERSION
+ *   runtime-> Leaflet (cdnjs) und die Supabase-Bibliothek (jsdelivr), ohne VERSION
  *   tiles  -> besuchte OpenStreetMap-Kacheln, höchstens TILE_LIMIT. Kein Vorab-Laden:
- *             die OSM-Nutzungsregeln verbieten Massenabruf.
+ *             die Nutzungsregeln verbieten Massenabruf.
+ *   bilder -> Vorschaubilder der Beiträge aus dem Supabase-Speicher, höchstens BILD_LIMIT.
  *
  * VERSION setzt tools/bauen.py aus dem Inhalt (Hash). Von Hand nicht anfassen.
  */
-const VERSION = "73c1aa02c1";
+const VERSION = "6528e7cc98";
 const SHELL = "fk-shell-" + VERSION;
 const FONTS = "fk-fonts-v1";
 const RUNTIME = "fk-runtime-v1";
-const TILES = "fk-tiles-v1";
-const TILE_LIMIT = 600;
-const KEEP = [SHELL, FONTS, RUNTIME, TILES];
+const TILES = "fk-tiles-v2";
+const TILE_LIMIT = 1500;
+const BILDER = "fk-bilder-v1";
+const BILD_LIMIT = 400;
+const KEEP = [SHELL, FONTS, RUNTIME, TILES, BILDER];
 const SHELL_URLS = ["./", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -31,8 +34,9 @@ self.addEventListener("activate", (e) => {
 });
 
 const istFont = (u) => u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com";
-const istCdn = (u) => u.hostname === "cdnjs.cloudflare.com";
+const istCdn = (u) => u.hostname === "cdnjs.cloudflare.com" || u.hostname === "cdn.jsdelivr.net";
 const istKachel = (u) => u.hostname === "tile.openstreetmap.org";
+const istBild = (u) => u.hostname.endsWith(".supabase.co") && u.pathname.startsWith("/storage/v1/object/public/vorschau/");
 
 async function trimmen(name, limit) {
   const cache = await caches.open(name), keys = await cache.keys();
@@ -72,6 +76,7 @@ self.addEventListener("fetch", (e) => {
   if (istFont(u)) return e.respondWith(cacheZuerst(e.request, FONTS));
   if (istCdn(u)) return e.respondWith(cacheZuerst(e.request, RUNTIME));
   if (istKachel(u)) return e.respondWith(cacheZuerst(e.request, TILES, TILE_LIMIT));
+  if (istBild(u)) return e.respondWith(cacheZuerst(e.request, BILDER, BILD_LIMIT));
   if (u.origin !== self.location.origin) return;
   if (e.request.mode === "navigate") return e.respondWith(netzZuerst(e.request));
   e.respondWith(cacheZuerst(e.request, SHELL));
