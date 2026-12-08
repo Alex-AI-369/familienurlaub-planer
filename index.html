@@ -350,7 +350,7 @@ dialog.blatt { max-height: 92vh; max-height: calc(100dvh - env(safe-area-inset-t
 <script>
 const DATEN = {"_hinweis":"Einzige Datenquelle. index.html wird daraus gebaut (tools/bauen.py), nie von Hand bearbeiten. ALLES mit platzhalter=true ist erfunden: Die Platzhalter-Ziele liegen absichtlich in Österreich, damit sie niemand für die echte Reise hält.","reise":{"titel":"Familienurlaub","platzhalter":true},"kategorien":[{"id":"essen","name":"Essen"},{"id":"nightlife","name":"Nightlife"},{"id":"tempel","name":"Tempel"},{"id":"sehenswert","name":"Sehenswürdigkeiten"},{"id":"erleben","name":"Erleben"},{"id":"wellness","name":"Massage & Wellness"},{"id":"shopping","name":"Shopping & Märkte"},{"id":"praktisch","name":"Praktisch"}],"personen":[{"id":"pa","name":"Person A","token":null,"platzhalter":true},{"id":"pb","name":"Person B","token":null,"platzhalter":true},{"id":"pc","name":"Person C","token":null,"platzhalter":true},{"id":"pd","name":"Person D","token":null,"platzhalter":true}],"regionen":[{"id":"r1","name":"Ziel 1","lat":48.2082,"lng":16.3738,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.2005,"lng":16.369,"von":"2026-10-12","bis":"2026-10-16"},"platzhalter":true},{"id":"r2","name":"Ziel 2","lat":48.3069,"lng":14.2858,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.303,"lng":14.29,"von":"2026-10-16","bis":"2026-10-20"},"platzhalter":true},{"id":"r3","name":"Ziel 3","lat":47.8095,"lng":13.055,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.805,"lng":13.042,"von":"2026-10-20","bis":"2026-10-25"},"platzhalter":true},{"id":"r4","name":"Ziel 4","lat":47.2692,"lng":11.4041,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.265,"lng":11.395,"von":"2026-10-25","bis":"2026-10-29"},"platzhalter":true},{"id":"r5","name":"Ziel 5","lat":47.0707,"lng":15.4395,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.067,"lng":15.43,"von":"2026-10-29","bis":"2026-11-02"},"platzhalter":true}],"spots":[{"id":"s-b01","region":"r1","kategorie":"essen","name":"Beispiel: Nudelstand","beschreibung":"Platzhalter. Ein Fixpunkt: von der Familie abgestimmt, mit Termin.","stufe":"fix","termin":{"datum":"2026-10-13","zeit":"19:00"},"quelle_url":null,"von":"pa","lat":48.21,"lng":16.378,"stimmen":{"pa":"ja","pb":"ja","pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b02","region":"r1","kategorie":"tempel","name":"Beispiel: Tempel am Hang","beschreibung":"Platzhalter. Eine Idee zur Abstimmung. Kategorie und Ort hat die Automatik vorgeschlagen, deshalb gestrichelt.","stufe":"idee","termin":null,"quelle_url":null,"von":"pb","lat":48.215,"lng":16.36,"stimmen":{"pb":"ja","pc":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pb"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b03","region":"r1","kategorie":"praktisch","name":"Beispiel: Rollerverleih","beschreibung":"Platzhalter. Person A fragt nur Person C: machen wir das zu zweit?","stufe":"idee","termin":null,"quelle_url":null,"von":"pa","lat":48.196,"lng":16.382,"stimmen":{"pa":"ja"},"herkunft":{"name":{"quelle":"hand","von":"pa"},"beschreibung":{"quelle":"hand","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":["pa","pc"]},{"id":"s-b04","region":"r2","kategorie":"nightlife","name":"Beispiel: Bar am Wasser","beschreibung":"Platzhalter. Nur für Person A: selbst auf Instagram gesehen, nicht abgestimmt.","stufe":"privat","termin":null,"quelle_url":null,"von":"pa","lat":48.31,"lng":14.295,"stimmen":{},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b05","region":"r3","kategorie":"sehenswert","name":"Beispiel: Aussichtspunkt","beschreibung":"Platzhalter.","stufe":"fix","termin":{"datum":"2026-10-22","zeit":null},"quelle_url":null,"von":"pd","lat":47.795,"lng":13.047,"stimmen":{"pa":"ja","pb":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b06","region":"r3","kategorie":"essen","name":"Beispiel: Markt am Abend","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pc","lat":47.8,"lng":13.04,"stimmen":{"pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pc"},"beschreibung":{"quelle":"beitrag","von":"pc"},"kategorie":{"quelle":"hand","von":"pc"},"ort":{"quelle":"hand","von":"pc"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b07","region":"r4","kategorie":"sehenswert","name":"Beispiel: Wasserfall","beschreibung":"Platzhalter. Ein Beitrag, bei dem die Automatik nur rät: wartet auf Bestätigung.","stufe":"vorschlag","termin":null,"quelle_url":null,"von":"pb","lat":47.28,"lng":11.42,"stimmen":{},"herkunft":{"name":{"quelle":"auto"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b08","region":"r5","kategorie":"nightlife","name":"Beispiel: Rooftop-Bar","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pd","lat":47.073,"lng":15.442,"stimmen":{"pd":"ja","pa":"ja","pb":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":"alle"}],"pinnwand":[{"id":"t-b01","titel":"Beispiel: Was man im Supermarkt kaufen muss","text":"Platzhalter. So landet ein Tipp ohne festen Ort hier, zum Beispiel die Snack-Liste aus einem TikTok.","von":"pc","region":null,"quelle_url":null,"herkunft":{"titel":{"quelle":"beitrag","von":"pc"},"text":{"quelle":"beitrag","von":"pc"}},"platzhalter":true}],"checkliste":{"punkte":[{"id":"c-pass","text":"Reisepass gültig","hinweis":"Nötige Restlaufzeit je Land prüfen [ungeprüft]"},{"id":"c-einreise","text":"Einreise / Visum geklärt","hinweis":"Regeln je Ziel-Land prüfen [ungeprüft]"},{"id":"c-fuehrerschein","text":"Internationaler Führerschein","hinweis":"Nur wer Roller oder Auto fahren will"},{"id":"c-versicherung","text":"Reiseversicherung","hinweis":null},{"id":"c-karte","text":"Bankkarte fürs Ausland freigeschaltet","hinweis":null}],"erledigt":{"c-pass":["pa","pb"],"c-versicherung":["pa"]}},"entdecken":[{"id":"t-b01","ziel":"r1","name":"Beispiel-Tipp: Rooftop mit Aussicht","gegend":"Platzhalter","kategorie":"nightlife","tags":["abends","schick","sonnenuntergang"],"preis":"€€€","kurz":"Platzhalter. So sieht ein recherchierter Tipp aus.","warum":"Platzhalter: viral wegen der Aussicht","quellen":["https://example.org/platzhalter"],"lat":48.2065,"lng":16.373,"maps_suche":null,"ab18":false,"geprueft":"beides"},{"id":"t-b02","ziel":"r1","name":"Beispiel-Tipp: Thai-Massage","gegend":"Platzhalter","kategorie":"wellness","tags":["drinnen","guenstig","ruhig"],"preis":"€","kurz":"Platzhalter für eine seriöse Massage.","warum":"Platzhalter: oft empfohlen","quellen":["https://example.org/platzhalter"],"lat":48.1965,"lng":16.376,"maps_suche":null,"ab18":false,"geprueft":"karte"},{"id":"t-b03","ziel":"r1","name":"Beispiel-Tipp: Kochkurs","gegend":"Platzhalter","kategorie":"erleben","tags":["drinnen","familie","viral"],"preis":"€€","kurz":"Platzhalter für eine Aktivität bei Regen.","warum":"Platzhalter: Geheimtipp","quellen":["https://example.org/platzhalter"],"lat":null,"lng":null,"maps_suche":null,"ab18":false,"geprueft":"quelle"}]};
 const CLOUD = {"url":"https://rcgzzrwxodkfujsikxow.supabase.co","publishableKey":"sb_publishable_aaozgATu50NvdnfMuSP3Nw_-xlEwmJR","kurzbefehl":""};
-const VERSION = "19d9ae9726";
+const VERSION = "d87ce9b8b5";
 const MODUS = "familie"; // "vorschau": Personenwechsel ohne Link erlaubt; "familie": nur per persönlichem Link
 
 /* ---------- Grundlagen ---------- */
@@ -1273,6 +1273,8 @@ async function ortSuchenMitKatalog(q, region) {
   const eigene = katalogTreffer(q, region);
   let osm = [];
   try { osm = await ortSuchen(q, REG[region]?.hotel || null); } catch { if (!eigene.length) throw new Error("offline"); }
+  const zus = osm.length < 2 ? zusammenVariante(q) : null;
+  if (zus) { try { for (const t of await ortSuchen(zus, REG[region]?.hotel || null)) if (!osm.some((o) => km(o, t) < 0.05)) osm.push(t); } catch { /* bleibt */ } }
   // Treffer, deren Name ein Suchwort enthält, nach oben; Straßen und Gegenden ohne Namensbezug nach unten.
   const w = suchWoerter(q), passt = (o) => w.some((x) => suchWoerter(o.name).join(" ").includes(x));
   osm = osm.filter((o) => !eigene.some((e) => km(e, o) < 0.1)).sort((a, b) => passt(b) - passt(a));
@@ -1319,6 +1321,9 @@ function ortFinden(id, zurueck) {
       <div class="reihe"><a class="knopf klein" href="${esc(mapsSuche({ ...s, name: z.suche || s.name, region: z.region }))}" target="_blank" rel="noopener noreferrer">🗺️ In Google Maps suchen</a><button class="knopf klein voll" type="button" id="o-paste">📋 Link einfügen</button></div>
       <form class="reihe" id="o-link-form" style="flex-wrap:nowrap"><input class="eingabe" id="o-link" placeholder="oder hier lange tippen → Einsetzen" autocomplete="off" inputmode="url"><button class="knopf klein" type="submit">OK</button></form>
     </div>
+    ${CLOUD ? `<div class="box" style="background:var(--flaeche-2)"><b>Steht der Ort im Kommentar oder im Video?</b>
+      <span class="hinweis">Screenshot machen (auch vom angepinnten Kommentar mit 📍-Link) und hier auslesen lassen.</span>
+      <label class="knopf klein voll" style="position:relative">📷 Screenshot auslesen<input type="file" accept="image/*" id="o-bild" style="position:absolute;inset:0;opacity:0;width:100%"></label></div>` : ""}
     <div class="reihe"><button class="knopf klein" id="o-karte">📍 ${s.lat != null ? "Auf der Karte verschieben" : "Auf der Karte tippen"}</button><button class="knopf klein leise" id="o-zurueck">Zurück</button></div>
   </div>`);
   const zeigen = () => {
@@ -1331,23 +1336,25 @@ function ortFinden(id, zurueck) {
     try { z.treffer = await ortSuchenMitKatalog(q, z.region); } catch { if (!z.treffer.length) toast("Suche geht gerade nicht, wahrscheinlich kein Netz"); }
     z.laeuft = false; zeigen();
   };
-  const linkNehmen = async (text) => {
+  const linkNehmen = async (text, bild = null) => {
     const l = linkAusText(text), m = l ? mapsOrt(l) : null;
-    if (!l && !text.trim()) return toast("Da war nichts drin");
+    if (!l && !text.trim() && !bild) return toast("Da war nichts drin");
+    if (bild && !(CLOUD && navigator.onLine)) return toast("Zum Auslesen braucht es Netz");
     if (z.letzterLink === text.trim() && z.laeuft) return; // Einsetzen löst Eingabe und OK aus: nur einmal suchen
     z.letzterLink = text.trim();
-    if (m?.lat != null) { if (ortNehmen(id, { name: m.name, voll: "Punkt aus dem Google-Maps-Link", lat: m.lat, lng: m.lng })) fertig(); return; }
+    if (!bild && m?.lat != null) { if (ortNehmen(id, { name: m.name, voll: "Punkt aus dem Google-Maps-Link", lat: m.lat, lng: m.lng })) fertig(); return; }
     z.laeuft = true; z.treffer = []; zeigen();
     let j = null;
-    if (CLOUD && l && navigator.onLine) { try { j = await ortServer(text); } catch { j = null; } }
+    if (CLOUD && (l || bild) && navigator.onLine) { try { j = await ortServer(text, bild); } catch { j = null; } }
     if (j?.aus_link && j.orte?.[0]) { z.laeuft = false; if (ortNehmen(id, { ...j.orte[0], voll: "Punkt aus dem Google-Maps-Link" })) fertig(); else zeigen(); return; }
     if (j && j.ok === false && /zu weit/.test(j.meldung || "")) { z.laeuft = false; zeigen(); return toast(j.meldung); }
     // Kein Punkt im Link: mit Name und Adresse aus dem geteilten Text suchen (Google teilt „Name, Adresse, Link“).
     const zeilen = text.replace(l || "§§", "\n").split(/\n+/).map((x) => x.trim()).filter((x) => x && !/^https?:/i.test(x));
-    const name = m?.name || j?.name || zeilen[0] || "";
+    const name = kartenFragen(m?.name || "")[0] || j?.name || zeilen[0] || "";
     if (name && $("#o-suche")) { z.suche = name; $("#o-suche").value = name; }
+    if (bild && !j) toast("Das Auslesen ging gerade nicht, bitte nochmal");
     const alle = [...(j?.orte || [])];
-    for (const q of [...new Set([zeilen.slice(0, 2).join(", "), name, zeilen[1]].filter(Boolean))]) {
+    for (const q of [...new Set([...(j?.fragen || []), ...kartenFragen(m?.name || ""), zeilen.slice(0, 2).join(", "), name, zeilen[1]].filter(Boolean))].slice(0, 6)) {
       if (alle.length >= 5) break;
       try { for (const t of await ortSuchenMitKatalog(q, z.region)) if (!alle.some((a) => km(a, t) < 0.05)) alle.push(t); } catch { /* weiter */ }
     }
@@ -1362,6 +1369,10 @@ function ortFinden(id, zurueck) {
   };
   $("#o-link-form", d).onsubmit = (ev) => { ev.preventDefault(); const t = $("#o-link").value.trim(); if (t) linkNehmen(t); };
   $("#o-link", d).oninput = (ev) => { if (/https?:\/\//.test(ev.target.value)) linkNehmen(ev.target.value); };
+  $("#o-bild", d)?.addEventListener("change", async (ev) => {
+    const f = ev.target.files?.[0]; if (!f) return;
+    try { linkNehmen("", await bildVerkleinern(f)); } catch { toast("Das Bild ließ sich nicht lesen"); }
+  });
   $("#o-karte", d).onclick = () => { if (!s.region && z.region) s.region = z.region; ortTippen(id, fertig); };
   $("#o-zurueck", d).onclick = fertig;
   zeigen();
@@ -1387,7 +1398,7 @@ function neuBlatt(id) {
         ? `<div class="reihe"><span>📍 ${esc(REG[s.region]?.name || "Punkt gesetzt")}${REG[s.region] ? " · " + kmText(km(s, REG[s.region].hotel)) + " vom Hotel" : ""}</span><button class="knopf klein" id="n-ort">Ort ändern</button></div>`
         : `<div class="wahl" id="n-ziel">${REIHE.map((x) => `<button type="button" data-z="${x.id}" aria-pressed="${x.id === z.region}">${esc(x.name)}</button>`).join("")}</div>
           <div id="n-vorschlaege">${trefferListe(z.treffer, r, z.laeuft, "Nichts Passendes gefunden. Anders suchen, über Google Maps oder auf der Karte tippen.")}</div>
-          <div class="reihe"><button class="knopf klein voll" id="n-ort">🔎 Anders suchen · Google Maps</button><button class="knopf klein" id="n-tippen">📍 Auf der Karte</button></div>`}
+          <div class="reihe"><button class="knopf klein voll" id="n-ort">🔎 Anders suchen · Maps · Screenshot</button><button class="knopf klein" id="n-tippen">📍 Auf der Karte</button></div>`}
       ${infoTeil(s)}
       ${s.quelle_text ? `<p class="hinweis">Aus dem Beitrag: „${esc(s.quelle_text.slice(0, 220))}${s.quelle_text.length > 220 ? "…" : ""}“</p>` : ""}
       <div class="reihe">${s.quelle_url ? `<a class="knopf klein" href="${esc(s.quelle_url)}" target="_blank" rel="noopener noreferrer">▶︎ Original ansehen</a>` : ""}
@@ -1532,6 +1543,25 @@ function videoEinbettung(url) {
   if (m) return { quelle: "YouTube", src: `https://www.youtube-nocookie.com/embed/${m[1]}?playsinline=1&rel=0`, hoch: /\/shorts\//i.test(u) };
   return null;
 }
+// Google teilt Orte als „Name, Gebäude, 5th Floor, 628 Sukhumvit Rd, Bezirk, Bangkok 10110“: daraus Suchanfragen (wie im Server).
+function kartenFragen(q) {
+  const teile = String(q || "").split(/\s*,\s*/).map((x) => x.trim()).filter(Boolean)
+    .filter((x) => !/^(\d+(st|nd|rd|th)?\s*(floor|fl\.?)|(floor|fl\.?)\s*\d+|ชั้น\s*\d+)$/i.test(x) && !/^\d{5}$/.test(x));
+  if (!teile.length) return [];
+  const ab = teile.findIndex((x, i) => i > 0 && /\d/.test(x));
+  const adresse = ab > 0 ? teile.slice(ab).join(", ").replace(/\s\d{5}\b/, "") : "";
+  return [...new Set([teile[0], teile.slice(0, 2).join(", "), teile[1], adresse].filter((x) => x && x.length >= 3))];
+}
+// „Tic Tac Toe Bangkok“ heißt in OpenStreetMap „Tictactoe Bangkok“: kurze Wörter hintereinander zusammenschreiben.
+function zusammenVariante(q) {
+  const [kopf, ...rest] = String(q || "").split(",");
+  const neu = []; let block = [];
+  const raus = () => { if (block.length >= 2) neu.push(block.join("")); else neu.push(...block); block = []; };
+  for (const w of kopf.trim().split(/\s+/).filter(Boolean)) { if (/^\p{L}{2,4}$/u.test(w)) block.push(w); else { raus(); neu.push(w); } }
+  raus();
+  const v = [neu.join(" "), ...rest].join(",").trim();
+  return v && v !== String(q || "").trim() ? v : null;
+}
 /* @rein-ende */
 // Abruf mit Frist: Ein ausgefallener Dienst darf die Suche nicht minutenlang hängen lassen.
 async function mitFrist(url, ms = 7000) {
@@ -1567,11 +1597,11 @@ async function ortSuchen(q, nahe) {
   return treffer.slice(0, 10);
 }
 // Google-Maps-Kurzlinks löst nur der Server auf (der Browser darf fremden Weiterleitungen nicht folgen). Speichert nichts.
-async function ortServer(text) {
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+async function ortServer(text, bild = null) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), bild ? 45000 : 20000);
   try {
     const res = await fetch(CLOUD.url + "/functions/v1/eingang", { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ link: cloudToken, aktion: "ort", geteilt: text, format: "json" }) });
+      body: JSON.stringify({ link: cloudToken, aktion: "ort", geteilt: text, format: "json", ...(bild ? { bild } : {}) }) });
     return await res.json().catch(() => null);
   } finally { clearTimeout(t); }
 }
@@ -1594,7 +1624,7 @@ function einwerfen(vorbelegt = "") {
     <textarea class="eingabe" id="ein-text" placeholder="TikTok-, Instagram- oder Maps-Link einfügen – oder einfach schreiben, z. B. „Nachtmarkt Ao Nang“">${esc(vorbelegt)}</textarea>
     <div class="reihe voll"><button class="knopf" type="button" id="ein-paste">📋 Einfügen</button><button class="knopf akzent" type="submit">Hinzufügen</button></div>
     ${CLOUD ? `<label class="knopf" style="position:relative">📷 Screenshot oder Foto auslesen<input type="file" accept="image/*" id="ein-bild" style="position:absolute;inset:0;opacity:0;width:100%"></label>
-    <p class="hinweis">Zum Beispiel ein Screenshot aus TikTok, Instagram oder Google Maps: Name, Adresse und Preis werden herausgelesen.</p>` : ""}
+    <p class="hinweis">Zum Beispiel aus TikTok, Instagram oder Google Maps. Steht der Ort im angepinnten Kommentar, den mit aufs Bild nehmen: Name, 📍-Link und Preis werden herausgelesen.</p>` : ""}
     <p class="hinweis">Noch schneller: in TikTok oder Instagram auf <b>Teilen → Urlaubskarte</b>. Einrichten unter „Ich“.</p>
     <button class="knopf klein leise" type="button" id="ein-karte">📍 Oder einen Punkt auf der Karte tippen</button></form>`);
   $("#ein-paste", d).onclick = async () => {
