@@ -11,7 +11,7 @@
  *
  * VERSION setzt tools/bauen.py aus dem Inhalt (Hash). Von Hand nicht anfassen.
  */
-const VERSION = "feb4722ddc";
+const VERSION = "19d9ae9726";
 const SHELL = "fk-shell-" + VERSION;
 const FONTS = "fk-fonts-v1";
 const RUNTIME = "fk-runtime-v1";

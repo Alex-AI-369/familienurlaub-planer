@@ -274,6 +274,7 @@ dialog.blatt[open] { animation: hoch .22s ease-out; }
 .titelbild iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .bildnachweis { margin: 4px var(--rand) 0; font-size: 11px; line-height: 1.3; color: var(--tinte-2); text-align: right; overflow-wrap: anywhere; }
 .bildnachweis a { color: inherit; text-decoration: none; }
+.ladend.klein { padding: 12px 2px; font-weight: 600; font-size: 15px; }
 
 /* Feinschliff nach Apples Gestaltungsregeln (Prüfung 08.12.2026): Tippflächen mindestens 44 pt, sichtbare Rückmeldung
    beim Antippen, Ränder 16 pt, Kontrast der Bedienelemente mindestens 3:1, Kopf im Blatt bleibt sichtbar. */
@@ -349,7 +350,7 @@ dialog.blatt { max-height: 92vh; max-height: calc(100dvh - env(safe-area-inset-t
 <script>
 const DATEN = {"_hinweis":"Einzige Datenquelle. index.html wird daraus gebaut (tools/bauen.py), nie von Hand bearbeiten. ALLES mit platzhalter=true ist erfunden: Die Platzhalter-Ziele liegen absichtlich in Österreich, damit sie niemand für die echte Reise hält.","reise":{"titel":"Familienurlaub","platzhalter":true},"kategorien":[{"id":"essen","name":"Essen"},{"id":"nightlife","name":"Nightlife"},{"id":"tempel","name":"Tempel"},{"id":"sehenswert","name":"Sehenswürdigkeiten"},{"id":"erleben","name":"Erleben"},{"id":"wellness","name":"Massage & Wellness"},{"id":"shopping","name":"Shopping & Märkte"},{"id":"praktisch","name":"Praktisch"}],"personen":[{"id":"pa","name":"Person A","token":null,"platzhalter":true},{"id":"pb","name":"Person B","token":null,"platzhalter":true},{"id":"pc","name":"Person C","token":null,"platzhalter":true},{"id":"pd","name":"Person D","token":null,"platzhalter":true}],"regionen":[{"id":"r1","name":"Ziel 1","lat":48.2082,"lng":16.3738,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.2005,"lng":16.369,"von":"2026-10-12","bis":"2026-10-16"},"platzhalter":true},{"id":"r2","name":"Ziel 2","lat":48.3069,"lng":14.2858,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.303,"lng":14.29,"von":"2026-10-16","bis":"2026-10-20"},"platzhalter":true},{"id":"r3","name":"Ziel 3","lat":47.8095,"lng":13.055,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.805,"lng":13.042,"von":"2026-10-20","bis":"2026-10-25"},"platzhalter":true},{"id":"r4","name":"Ziel 4","lat":47.2692,"lng":11.4041,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.265,"lng":11.395,"von":"2026-10-25","bis":"2026-10-29"},"platzhalter":true},{"id":"r5","name":"Ziel 5","lat":47.0707,"lng":15.4395,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.067,"lng":15.43,"von":"2026-10-29","bis":"2026-11-02"},"platzhalter":true}],"spots":[{"id":"s-b01","region":"r1","kategorie":"essen","name":"Beispiel: Nudelstand","beschreibung":"Platzhalter. Ein Fixpunkt: von der Familie abgestimmt, mit Termin.","stufe":"fix","termin":{"datum":"2026-10-13","zeit":"19:00"},"quelle_url":null,"von":"pa","lat":48.21,"lng":16.378,"stimmen":{"pa":"ja","pb":"ja","pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b02","region":"r1","kategorie":"tempel","name":"Beispiel: Tempel am Hang","beschreibung":"Platzhalter. Eine Idee zur Abstimmung. Kategorie und Ort hat die Automatik vorgeschlagen, deshalb gestrichelt.","stufe":"idee","termin":null,"quelle_url":null,"von":"pb","lat":48.215,"lng":16.36,"stimmen":{"pb":"ja","pc":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pb"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b03","region":"r1","kategorie":"praktisch","name":"Beispiel: Rollerverleih","beschreibung":"Platzhalter. Person A fragt nur Person C: machen wir das zu zweit?","stufe":"idee","termin":null,"quelle_url":null,"von":"pa","lat":48.196,"lng":16.382,"stimmen":{"pa":"ja"},"herkunft":{"name":{"quelle":"hand","von":"pa"},"beschreibung":{"quelle":"hand","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":["pa","pc"]},{"id":"s-b04","region":"r2","kategorie":"nightlife","name":"Beispiel: Bar am Wasser","beschreibung":"Platzhalter. Nur für Person A: selbst auf Instagram gesehen, nicht abgestimmt.","stufe":"privat","termin":null,"quelle_url":null,"von":"pa","lat":48.31,"lng":14.295,"stimmen":{},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b05","region":"r3","kategorie":"sehenswert","name":"Beispiel: Aussichtspunkt","beschreibung":"Platzhalter.","stufe":"fix","termin":{"datum":"2026-10-22","zeit":null},"quelle_url":null,"von":"pd","lat":47.795,"lng":13.047,"stimmen":{"pa":"ja","pb":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b06","region":"r3","kategorie":"essen","name":"Beispiel: Markt am Abend","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pc","lat":47.8,"lng":13.04,"stimmen":{"pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pc"},"beschreibung":{"quelle":"beitrag","von":"pc"},"kategorie":{"quelle":"hand","von":"pc"},"ort":{"quelle":"hand","von":"pc"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b07","region":"r4","kategorie":"sehenswert","name":"Beispiel: Wasserfall","beschreibung":"Platzhalter. Ein Beitrag, bei dem die Automatik nur rät: wartet auf Bestätigung.","stufe":"vorschlag","termin":null,"quelle_url":null,"von":"pb","lat":47.28,"lng":11.42,"stimmen":{},"herkunft":{"name":{"quelle":"auto"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b08","region":"r5","kategorie":"nightlife","name":"Beispiel: Rooftop-Bar","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pd","lat":47.073,"lng":15.442,"stimmen":{"pd":"ja","pa":"ja","pb":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":"alle"}],"pinnwand":[{"id":"t-b01","titel":"Beispiel: Was man im Supermarkt kaufen muss","text":"Platzhalter. So landet ein Tipp ohne festen Ort hier, zum Beispiel die Snack-Liste aus einem TikTok.","von":"pc","region":null,"quelle_url":null,"herkunft":{"titel":{"quelle":"beitrag","von":"pc"},"text":{"quelle":"beitrag","von":"pc"}},"platzhalter":true}],"checkliste":{"punkte":[{"id":"c-pass","text":"Reisepass gültig","hinweis":"Nötige Restlaufzeit je Land prüfen [ungeprüft]"},{"id":"c-einreise","text":"Einreise / Visum geklärt","hinweis":"Regeln je Ziel-Land prüfen [ungeprüft]"},{"id":"c-fuehrerschein","text":"Internationaler Führerschein","hinweis":"Nur wer Roller oder Auto fahren will"},{"id":"c-versicherung","text":"Reiseversicherung","hinweis":null},{"id":"c-karte","text":"Bankkarte fürs Ausland freigeschaltet","hinweis":null}],"erledigt":{"c-pass":["pa","pb"],"c-versicherung":["pa"]}},"entdecken":[{"id":"t-b01","ziel":"r1","name":"Beispiel-Tipp: Rooftop mit Aussicht","gegend":"Platzhalter","kategorie":"nightlife","tags":["abends","schick","sonnenuntergang"],"preis":"€€€","kurz":"Platzhalter. So sieht ein recherchierter Tipp aus.","warum":"Platzhalter: viral wegen der Aussicht","quellen":["https://example.org/platzhalter"],"lat":48.2065,"lng":16.373,"maps_suche":null,"ab18":false,"geprueft":"beides"},{"id":"t-b02","ziel":"r1","name":"Beispiel-Tipp: Thai-Massage","gegend":"Platzhalter","kategorie":"wellness","tags":["drinnen","guenstig","ruhig"],"preis":"€","kurz":"Platzhalter für eine seriöse Massage.","warum":"Platzhalter: oft empfohlen","quellen":["https://example.org/platzhalter"],"lat":48.1965,"lng":16.376,"maps_suche":null,"ab18":false,"geprueft":"karte"},{"id":"t-b03","ziel":"r1","name":"Beispiel-Tipp: Kochkurs","gegend":"Platzhalter","kategorie":"erleben","tags":["drinnen","familie","viral"],"preis":"€€","kurz":"Platzhalter für eine Aktivität bei Regen.","warum":"Platzhalter: Geheimtipp","quellen":["https://example.org/platzhalter"],"lat":null,"lng":null,"maps_suche":null,"ab18":false,"geprueft":"quelle"}]};
 const CLOUD = {"url":"https://rcgzzrwxodkfujsikxow.supabase.co","publishableKey":"sb_publishable_aaozgATu50NvdnfMuSP3Nw_-xlEwmJR","kurzbefehl":""};
-const VERSION = "feb4722ddc";
+const VERSION = "19d9ae9726";
 const MODUS = "familie"; // "vorschau": Personenwechsel ohne Link erlaubt; "familie": nur per persönlichem Link
 
 /* ---------- Grundlagen ---------- */
@@ -631,10 +632,10 @@ async function cloudLinkErneuern(pid) {
   return token;
 }
 /* Server-Funktion "eingang": liest den Beitrag, KI schlägt vor, legt ihn unter „Neu“ ab (wie der Kurzbefehl). */
-async function eingangServer(text) {
+async function eingangServer(text, bild = null) {
   const res = await fetch(CLOUD.url + "/functions/v1/eingang", {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ link: cloudToken, geteilt: text, format: "json" }),
+    body: JSON.stringify({ link: cloudToken, geteilt: text, format: "json", ...(bild ? { bild } : {}) }),
   });
   const j = await res.json().catch(() => ({}));
   if (!res.ok || !j.ok) throw new Error(j.meldung || "Das ging gerade nicht. Bitte nochmal.");
@@ -1212,29 +1213,31 @@ function aktion(id, x, knopf) {
     sichern(); schliessen(); alles(); toast("Gelöscht");
   }
 }
+let bearbeitenEntwurf = null;
 function bearbeiten(id) {
-  const s = eintrag(id);
-  const e = { name: s.name, kategorie: s.kategorie, beschreibung: s.beschreibung || "" };
+  const s = eintrag(id); if (!s) return;
+  const e = bearbeitenEntwurf?.id === id ? bearbeitenEntwurf : { id, name: s.name, kategorie: s.kategorie, beschreibung: s.beschreibung || "" };
+  bearbeitenEntwurf = e;
   const zeichne = () => {
     const d = oeffnen(kopf("Ändern") + `<div class="s-teil">
       <label class="label" for="b-name">Name ${kiMarke(s, "name")}</label><input class="eingabe" id="b-name" value="${esc(e.name)}" autocomplete="off">
       <span class="label">Kategorie ${kiMarke(s, "kategorie")}</span><div class="wahl" id="b-kat">${katWahl(e.kategorie)}</div>
       <span class="label">Ort ${kiMarke(s, "ort")}</span>
-      <div class="reihe"><span>${s.lat != null ? "📍 " + esc(REG[s.region]?.name || "Punkt gesetzt") : "📍 noch kein Punkt"}</span><button class="knopf klein" id="b-setzen">${s.lat != null ? "Verschieben" : "Auf der Karte tippen"}</button></div>
+      <div class="reihe"><span>${s.lat != null ? "📍 " + esc(REG[s.region]?.name || "Punkt gesetzt") + (REG[s.region] ? " · " + kmText(km(s, REG[s.region].hotel)) + " vom Hotel" : "") : "📍 noch kein Punkt"}</span><button class="knopf klein" id="b-setzen">${s.lat != null ? "Ort ändern" : "Ort suchen"}</button></div>
       <label class="label" for="b-notiz">Notiz ${kiMarke(s, "beschreibung")}</label><textarea class="eingabe" id="b-notiz">${esc(e.beschreibung)}</textarea>
       <div class="reihe voll"><button class="knopf voll" id="b-ok">Sichern</button><button class="knopf" id="b-ab">Abbrechen</button></div>
       <p class="hinweis">Was du änderst, gewinnt gegen jeden Vorschlag der Automatik.</p></div>`);
     const lesen = () => { e.name = $("#b-name").value.trim(); e.beschreibung = $("#b-notiz").value.trim(); };
     $$("[data-kat]", d).forEach((b) => (b.onclick = () => { lesen(); e.kategorie = b.dataset.kat; zeichne(); }));
-    $("#b-ab", d).onclick = () => detail(id);
-    $("#b-setzen", d).onclick = () => { lesen(); ortTippen(id, () => bearbeiten(id)); };
+    $("#b-ab", d).onclick = () => { bearbeitenEntwurf = null; detail(id); };
+    $("#b-setzen", d).onclick = () => { lesen(); ortZustand = null; ortFinden(id, () => bearbeiten(id)); };
     $("#b-ok", d).onclick = () => {
       lesen();
       if (!e.name) return toast("Ein Name braucht es");
       if (e.name !== s.name) aendern(id, "name", e.name);
       if (e.kategorie !== s.kategorie) aendern(id, "kategorie", e.kategorie);
       if (e.beschreibung !== (s.beschreibung || "")) aendern(id, "beschreibung", e.beschreibung);
-      alles(); toast("Gesichert"); detail(id);
+      bearbeitenEntwurf = null; alles(); toast("Gesichert"); detail(id);
     };
   };
   zeichne();
@@ -1275,6 +1278,95 @@ async function ortSuchenMitKatalog(q, region) {
   osm = osm.filter((o) => !eigene.some((e) => km(e, o) < 0.1)).sort((a, b) => passt(b) - passt(a));
   return [...eigene, ...osm].slice(0, 8);
 }
+// Trefferliste: ⭐ aus Entdecken (hat schon einen Punkt), 📍 aus OpenStreetMap, mit Adresse und Entfernung zum Hotel.
+function trefferListe(treffer, r, laeuft, leer) {
+  const liste = (treffer || []).length ? `<div class="liste">${treffer.map((t, i) => `<button class="zeile" data-t="${i}"><span class="bildchen" style="font-size:20px" aria-hidden="true">${t.aus ? "⭐" : "📍"}</span><span><span class="z-name">${esc(t.name)}</span><span class="z-sub">${esc(t.voll || "")}</span></span><span class="rechts">${r ? kmText(km(t, r.hotel)) : ""}</span></button>`).join("")}</div>` : "";
+  if (laeuft) return `${liste}<div class="ladend klein" role="status"><span class="kreisel"></span><span>Suche passende Orte …</span></div>`;
+  if (treffer == null) return "";
+  return treffer.length ? `<p class="hinweis">Antippen, was passt:</p>${liste}` : `<p class="hinweis">${leer}</p>`;
+}
+const lateinisch = (n) => /[a-z]/i.test(n || "") && !/[฀-๿]/.test(n || "");
+// Gewählten Treffer als Ort setzen. Im Neu-Blatt wird dabei der echte Name vorgeschlagen (sichtbar im Feld, bestätigt mit „Passt“).
+function ortNehmen(id, t) {
+  const s = eintrag(id), rr = naechsteRegion(t);
+  if (!s) return false;
+  if (!rr || grad(t, rr) > 0.6) { toast("Das liegt zu weit weg von euren Zielen"); return false; }
+  if (t.aus) s.aus = t.aus;
+  const z = neuZustand?.id === id ? neuZustand : null;
+  if (z) { if (t.name && lateinisch(t.name) && z.name === s.name && s.herkunft?.name?.quelle !== "hand") z.name = t.name.slice(0, 80); z.region = rr.id; z.treffer = null; }
+  aendern(id, "ort", { lat: t.lat, lng: t.lng, region: rr.id });
+  alles(); toast("📍 Ort gesetzt");
+  return true;
+}
+/* Ort suchen oder ändern: eigene Suche, Google-Maps-Link einfügen, auf der Karte tippen. */
+let ortZustand = null;
+function ortFinden(id, zurueck) {
+  const s = eintrag(id); if (!s) return;
+  if (!ortZustand || ortZustand.id !== id) {
+    const nz = neuZustand?.id === id ? neuZustand : null;
+    ortZustand = { id, suche: (nz?.name || s.name || "").trim(), treffer: null, laeuft: false,
+      region: s.region || nz?.region || zielAusText([s.name, s.beschreibung].join(" "))?.id || aktuelleRegion()?.id || REIHE[0]?.id || null };
+  }
+  const z = ortZustand, r = REG[z.region];
+  const fertig = () => { ortZustand = null; zurueck(); };
+  const d = oeffnen(kopf(`Wo ist „${esc((s.name || "es").slice(0, 34))}“?`) + `<div class="s-teil">
+    <div class="wahl" id="o-ziel">${REIHE.map((x) => `<button type="button" data-z="${x.id}" aria-pressed="${x.id === z.region}">${esc(x.name)}</button>`).join("")}</div>
+    <form class="reihe" id="o-such" style="flex-wrap:nowrap"><input class="eingabe" id="o-suche" type="search" enterkeyhint="search" value="${esc(z.suche)}" placeholder="Name, Straße oder Gegend" autocomplete="off"><button class="knopf klein voll" type="submit">Suchen</button></form>
+    <div id="o-treffer">${trefferListe(z.treffer, r, z.laeuft, "Nichts gefunden. Anders schreiben, über Google Maps oder auf der Karte tippen.")}</div>
+    <div class="box" style="background:var(--flaeche-2)">
+      <b>Nicht dabei? Über Google Maps</b>
+      <ol class="schritte hinweis"><li>In Google Maps den Ort suchen</li><li>Dort <b>Teilen → Link kopieren</b></li><li>Zurück hierher, <b>Link einfügen</b></li></ol>
+      <div class="reihe"><a class="knopf klein" href="${esc(mapsSuche({ ...s, name: z.suche || s.name, region: z.region }))}" target="_blank" rel="noopener noreferrer">🗺️ In Google Maps suchen</a><button class="knopf klein voll" type="button" id="o-paste">📋 Link einfügen</button></div>
+      <form class="reihe" id="o-link-form" style="flex-wrap:nowrap"><input class="eingabe" id="o-link" placeholder="oder hier lange tippen → Einsetzen" autocomplete="off" inputmode="url"><button class="knopf klein" type="submit">OK</button></form>
+    </div>
+    <div class="reihe"><button class="knopf klein" id="o-karte">📍 ${s.lat != null ? "Auf der Karte verschieben" : "Auf der Karte tippen"}</button><button class="knopf klein leise" id="o-zurueck">Zurück</button></div>
+  </div>`);
+  const zeigen = () => {
+    if (ortZustand !== z || !$("#o-treffer")) return;
+    $("#o-treffer").innerHTML = trefferListe(z.treffer, REG[z.region], z.laeuft, "Nichts gefunden. Anders schreiben, über Google Maps oder auf der Karte tippen.");
+    $$("#o-treffer [data-t]").forEach((b) => (b.onclick = () => { if (ortNehmen(id, z.treffer[+b.dataset.t])) fertig(); }));
+  };
+  const suchen = async (q) => {
+    z.suche = q; z.laeuft = true; z.treffer = katalogTreffer(q, z.region); zeigen();
+    try { z.treffer = await ortSuchenMitKatalog(q, z.region); } catch { if (!z.treffer.length) toast("Suche geht gerade nicht, wahrscheinlich kein Netz"); }
+    z.laeuft = false; zeigen();
+  };
+  const linkNehmen = async (text) => {
+    const l = linkAusText(text), m = l ? mapsOrt(l) : null;
+    if (!l && !text.trim()) return toast("Da war nichts drin");
+    if (z.letzterLink === text.trim() && z.laeuft) return; // Einsetzen löst Eingabe und OK aus: nur einmal suchen
+    z.letzterLink = text.trim();
+    if (m?.lat != null) { if (ortNehmen(id, { name: m.name, voll: "Punkt aus dem Google-Maps-Link", lat: m.lat, lng: m.lng })) fertig(); return; }
+    z.laeuft = true; z.treffer = []; zeigen();
+    let j = null;
+    if (CLOUD && l && navigator.onLine) { try { j = await ortServer(text); } catch { j = null; } }
+    if (j?.aus_link && j.orte?.[0]) { z.laeuft = false; if (ortNehmen(id, { ...j.orte[0], voll: "Punkt aus dem Google-Maps-Link" })) fertig(); else zeigen(); return; }
+    if (j && j.ok === false && /zu weit/.test(j.meldung || "")) { z.laeuft = false; zeigen(); return toast(j.meldung); }
+    // Kein Punkt im Link: mit Name und Adresse aus dem geteilten Text suchen (Google teilt „Name, Adresse, Link“).
+    const zeilen = text.replace(l || "§§", "\n").split(/\n+/).map((x) => x.trim()).filter((x) => x && !/^https?:/i.test(x));
+    const name = m?.name || j?.name || zeilen[0] || "";
+    if (name && $("#o-suche")) { z.suche = name; $("#o-suche").value = name; }
+    const alle = [...(j?.orte || [])];
+    for (const q of [...new Set([zeilen.slice(0, 2).join(", "), name, zeilen[1]].filter(Boolean))]) {
+      if (alle.length >= 5) break;
+      try { for (const t of await ortSuchenMitKatalog(q, z.region)) if (!alle.some((a) => km(a, t) < 0.05)) alle.push(t); } catch { /* weiter */ }
+    }
+    z.treffer = alle.slice(0, 8); z.laeuft = false; zeigen();
+    if (!alle.length) toast("Zu dem Link habe ich nichts gefunden. Bitte auf der Karte tippen.");
+  };
+  $$("[data-z]", d).forEach((b) => (b.onclick = () => { z.region = b.dataset.z; z.treffer = null; ortFinden(id, zurueck); }));
+  $("#o-such", d).onsubmit = (ev) => { ev.preventDefault(); const q = $("#o-suche").value.trim(); if (q) suchen(q); };
+  $("#o-paste", d).onclick = async () => {
+    try { const t = await navigator.clipboard.readText(); if (!t.trim()) return toast("Die Zwischenablage ist leer"); $("#o-link").value = t.trim(); linkNehmen(t); }
+    catch { $("#o-link").focus(); toast("Bitte ins Feld lange tippen → Einsetzen"); }
+  };
+  $("#o-link-form", d).onsubmit = (ev) => { ev.preventDefault(); const t = $("#o-link").value.trim(); if (t) linkNehmen(t); };
+  $("#o-link", d).oninput = (ev) => { if (/https?:\/\//.test(ev.target.value)) linkNehmen(ev.target.value); };
+  $("#o-karte", d).onclick = () => { if (!s.region && z.region) s.region = z.region; ortTippen(id, fertig); };
+  $("#o-zurueck", d).onclick = fertig;
+  zeigen();
+  if (z.treffer == null && z.suche) suchen(z.suche);
+}
 function neuBlatt(id) {
   const s = eintrag(id); if (!s) return;
   if (!neuZustand || neuZustand.id !== id) {
@@ -1292,11 +1384,10 @@ function neuBlatt(id) {
       <span class="label">Kategorie ${z.kategorie && z.kategorie === s.kategorie ? kiMarke(s, "kategorie") : ""}</span><div class="wahl" id="n-kat">${katWahl(z.kategorie)}</div>
       <span class="label">Wo? ${s.lat != null ? kiMarke(s, "ort") : ""}</span>
       ${s.lat != null
-        ? `<div class="reihe"><span>📍 ${esc(REG[s.region]?.name || "Punkt gesetzt")}${REG[s.region] ? " · " + kmText(km(s, REG[s.region].hotel)) + " vom Hotel" : ""}</span><button class="knopf klein" id="n-tippen">Verschieben</button></div>`
+        ? `<div class="reihe"><span>📍 ${esc(REG[s.region]?.name || "Punkt gesetzt")}${REG[s.region] ? " · " + kmText(km(s, REG[s.region].hotel)) + " vom Hotel" : ""}</span><button class="knopf klein" id="n-ort">Ort ändern</button></div>`
         : `<div class="wahl" id="n-ziel">${REIHE.map((x) => `<button type="button" data-z="${x.id}" aria-pressed="${x.id === z.region}">${esc(x.name)}</button>`).join("")}</div>
-          <form class="reihe" id="n-such" style="flex-wrap:nowrap"><input class="eingabe" id="n-suche" placeholder="Ort suchen, z. B. Name des Lokals" value="${esc(z.suche || z.name)}" autocomplete="off"><button class="knopf klein voll" type="submit">Suchen</button></form>
-          ${z.treffer ? (z.treffer.length ? `<div class="liste">${z.treffer.map((t, i) => `<button class="zeile" data-t="${i}"><span class="bildchen" style="font-size:20px">${t.aus ? "⭐" : "📍"}</span><span><span class="z-name">${esc(t.name)}</span><span class="z-sub">${esc(t.voll)}</span></span><span class="rechts">${r ? kmText(km(t, r.hotel)) : ""}</span></button>`).join("")}</div>` : `<p class="hinweis">Nichts gefunden. Anders schreiben oder auf der Karte tippen.</p>`) : ""}
-          <button class="knopf klein" id="n-tippen">📍 Auf der Karte tippen</button>`}
+          <div id="n-vorschlaege">${trefferListe(z.treffer, r, z.laeuft, "Nichts Passendes gefunden. Anders suchen, über Google Maps oder auf der Karte tippen.")}</div>
+          <div class="reihe"><button class="knopf klein voll" id="n-ort">🔎 Anders suchen · Google Maps</button><button class="knopf klein" id="n-tippen">📍 Auf der Karte</button></div>`}
       ${infoTeil(s)}
       ${s.quelle_text ? `<p class="hinweis">Aus dem Beitrag: „${esc(s.quelle_text.slice(0, 220))}${s.quelle_text.length > 220 ? "…" : ""}“</p>` : ""}
       <div class="reihe">${s.quelle_url ? `<a class="knopf klein" href="${esc(s.quelle_url)}" target="_blank" rel="noopener noreferrer">▶︎ Original ansehen</a>` : ""}
@@ -1308,21 +1399,20 @@ function neuBlatt(id) {
   const nameLesen = () => { z.name = $("#n-name").value; };
   $("#n-name", d).oninput = () => { nameLesen(); const f = [!z.name.trim(), !z.kategorie, s.lat == null].some(Boolean); $("#n-alle").disabled = f; $("#n-ich").disabled = f; };
   $$("[data-kat]", d).forEach((b) => (b.onclick = () => { nameLesen(); z.kategorie = b.dataset.kat; neuBlatt(id); }));
-  $$("[data-z]", d).forEach((b) => (b.onclick = () => { nameLesen(); z.region = b.dataset.z; z.treffer = null; neuBlatt(id); }));
-  $$("[data-t]", d).forEach((b) => (b.onclick = () => {
-    nameLesen(); const t = z.treffer[+b.dataset.t], rr = naechsteRegion(t);
-    if (!rr || grad(t, rr) > 0.6) return toast("Das liegt zu weit weg von euren Zielen");
-    if (t.aus) s.aus = t.aus;
-    aendern(id, "ort", { lat: t.lat, lng: t.lng, region: rr.id }); z.region = rr.id; z.treffer = null; neuBlatt(id);
-  }));
-  $("#n-such", d)?.addEventListener("submit", async (ev) => {
-    ev.preventDefault(); nameLesen();
-    const q = $("#n-suche").value.trim(); if (!q) return;
-    z.suche = q; ev.submitter && (ev.submitter.textContent = "…");
-    try { z.treffer = await ortSuchenMitKatalog(q, z.region); } catch { z.treffer = []; toast("Suche geht gerade nicht, wahrscheinlich kein Netz"); }
-    neuBlatt(id);
-  });
-  $("#n-tippen", d).onclick = () => { nameLesen(); if (z.region && !s.region) s.region = z.region; ortTippen(id, () => neuBlatt(id)); };
+  $$("[data-z]", d).forEach((b) => (b.onclick = () => { nameLesen(); z.region = b.dataset.z; z.treffer = null; z.auto = false; neuBlatt(id); }));
+  const vorschlaegeBinden = () => $$("#n-vorschlaege [data-t]").forEach((b) => (b.onclick = () => { nameLesen(); if (ortNehmen(id, z.treffer[+b.dataset.t])) neuBlatt(id); }));
+  vorschlaegeBinden();
+  // Fehlt der Punkt, sucht die App von selbst (über das Handy: Entdecken, OpenStreetMap). Man muss nur noch antippen.
+  if (s.lat == null && !z.auto && navigator.onLine && (z.name || s.name).trim()) {
+    z.auto = true; z.laeuft = true;
+    $("#n-vorschlaege").innerHTML = trefferListe(z.treffer, r, true, "");
+    ortSuchenMitKatalog((z.name || s.name).trim(), z.region).then((t) => { z.treffer = t; }).catch(() => { z.treffer ||= []; }).finally(() => {
+      z.laeuft = false;
+      if (neuZustand === z && $("#n-vorschlaege")) { $("#n-vorschlaege").innerHTML = trefferListe(z.treffer, REG[z.region], false, "Nichts Passendes gefunden. Anders suchen, über Google Maps oder auf der Karte tippen."); vorschlaegeBinden(); }
+    });
+  }
+  $("#n-ort", d).onclick = () => { nameLesen(); if (z.region && !s.region) s.region = z.region; ortZustand = null; ortFinden(id, () => neuBlatt(id)); };
+  $("#n-tippen", d)?.addEventListener("click", () => { nameLesen(); if (z.region && !s.region) s.region = z.region; ortTippen(id, () => neuBlatt(id)); });
   $("#n-alle", d).onclick = () => bestaetigen(id, "idee");
   $("#n-ich", d).onclick = () => bestaetigen(id, "privat");
   $("#n-weg", d).onclick = (ev) => {
@@ -1443,34 +1533,47 @@ function videoEinbettung(url) {
   return null;
 }
 /* @rein-ende */
+// Abruf mit Frist: Ein ausgefallener Dienst darf die Suche nicht minutenlang hängen lassen.
+async function mitFrist(url, ms = 7000) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+  try { return await fetch(url, { signal: ctl.signal }); } finally { clearTimeout(t); }
+}
 async function ortSuchenNominatim(q, nahe) {
   const u = new URL("https://nominatim.openstreetmap.org/search");
-  u.search = new URLSearchParams({ format: "jsonv2", limit: "6", "accept-language": "de", q });
+  u.search = new URLSearchParams({ format: "jsonv2", limit: "8", "accept-language": "de,en", q });
   if (nahe) { u.searchParams.set("viewbox", `${nahe.lng - 0.6},${nahe.lat + 0.6},${nahe.lng + 0.6},${nahe.lat - 0.6}`); u.searchParams.set("bounded", "1"); }
-  const res = await fetch(u); if (!res.ok) throw new Error("HTTP " + res.status);
+  const res = await mitFrist(u); if (!res.ok) throw new Error("HTTP " + res.status);
   return (await res.json()).map((x) => ({ name: x.name || x.display_name.split(",")[0], voll: x.display_name, lat: +(+x.lat).toFixed(6), lng: +(+x.lon).toFixed(6) }));
 }
 /* Photon (komoot) findet Restaurants, Bars und Läden mit ungenauem Namen besser als Nominatim. */
 async function ortSuchenPhoton(q, nahe) {
   const u = new URL("https://photon.komoot.io/api/");
   u.search = new URLSearchParams({ q, limit: "8", lang: "de" });
-  if (nahe) { u.searchParams.set("lat", nahe.lat); u.searchParams.set("lon", nahe.lng); }
-  const res = await fetch(u); if (!res.ok) throw new Error("HTTP " + res.status);
+  if (nahe) { u.searchParams.set("lat", nahe.lat); u.searchParams.set("lon", nahe.lng); u.searchParams.set("bbox", `${nahe.lng - 0.6},${nahe.lat - 0.6},${nahe.lng + 0.6},${nahe.lat + 0.6}`); }
+  const res = await mitFrist(u, 6000); if (!res.ok) throw new Error("HTTP " + res.status);
   return (await res.json()).features.map((f) => {
     const p = f.properties, [lng, lat] = f.geometry.coordinates;
     return { name: p.name || p.street || q, voll: [p.name, p.street, p.district || p.city, p.state, p.country].filter(Boolean).join(", "), lat: +lat.toFixed(6), lng: +lng.toFixed(6) };
   });
 }
+// Beide Dienste gleichzeitig fragen: Photon kennt Lokale mit ungenauem Namen besser, Nominatim Adressen.
 async function ortSuchen(q, nahe) {
-  let treffer = [];
-  try { treffer = await ortSuchenNominatim(q, nahe); } catch {}
-  if (treffer.length < 3) {
-    try {
-      const weitere = (await ortSuchenPhoton(q, nahe)).filter((p) => !nahe || km(p, nahe) < 70);
-      for (const p of weitere) if (!treffer.some((t) => km(t, p) < 0.05)) treffer.push(p);
-    } catch {}
+  const [n, p] = await Promise.allSettled([ortSuchenNominatim(q, nahe), ortSuchenPhoton(q, nahe)]);
+  if (n.status === "rejected" && p.status === "rejected") throw new Error("offline");
+  const treffer = [];
+  for (const t of [...(n.value || []), ...(p.value || [])]) {
+    if ((!nahe || km(t, nahe) < 70) && !treffer.some((x) => km(x, t) < 0.05)) treffer.push(t);
   }
-  return treffer.slice(0, 8);
+  return treffer.slice(0, 10);
+}
+// Google-Maps-Kurzlinks löst nur der Server auf (der Browser darf fremden Weiterleitungen nicht folgen). Speichert nichts.
+async function ortServer(text) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const res = await fetch(CLOUD.url + "/functions/v1/eingang", { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ link: cloudToken, aktion: "ort", geteilt: text, format: "json" }) });
+    return await res.json().catch(() => null);
+  } finally { clearTimeout(t); }
 }
 function eingangLokal(text) {
   const link = linkAusText(text);
@@ -1490,6 +1593,8 @@ function einwerfen(vorbelegt = "") {
   const d = oeffnen(kopf("Hinzufügen") + `<form class="s-teil" id="ein-form">
     <textarea class="eingabe" id="ein-text" placeholder="TikTok-, Instagram- oder Maps-Link einfügen – oder einfach schreiben, z. B. „Nachtmarkt Ao Nang“">${esc(vorbelegt)}</textarea>
     <div class="reihe voll"><button class="knopf" type="button" id="ein-paste">📋 Einfügen</button><button class="knopf akzent" type="submit">Hinzufügen</button></div>
+    ${CLOUD ? `<label class="knopf" style="position:relative">📷 Screenshot oder Foto auslesen<input type="file" accept="image/*" id="ein-bild" style="position:absolute;inset:0;opacity:0;width:100%"></label>
+    <p class="hinweis">Zum Beispiel ein Screenshot aus TikTok, Instagram oder Google Maps: Name, Adresse und Preis werden herausgelesen.</p>` : ""}
     <p class="hinweis">Noch schneller: in TikTok oder Instagram auf <b>Teilen → Urlaubskarte</b>. Einrichten unter „Ich“.</p>
     <button class="knopf klein leise" type="button" id="ein-karte">📍 Oder einen Punkt auf der Karte tippen</button></form>`);
   $("#ein-paste", d).onclick = async () => {
@@ -1497,16 +1602,31 @@ function einwerfen(vorbelegt = "") {
     catch { toast("Einfügen geht hier nicht: lange ins Feld tippen → Einsetzen"); }
   };
   $("#ein-karte", d).onclick = () => naKarte();
+  $("#ein-bild", d)?.addEventListener("change", async (ev) => {
+    const f = ev.target.files?.[0]; if (!f) return;
+    try { absenden($("#ein-text").value.trim(), await bildVerkleinern(f)); } catch { toast("Das Bild ließ sich nicht lesen"); }
+  });
   $("#ein-form", d).onsubmit = (ev) => { ev.preventDefault(); const t = $("#ein-text").value.trim(); if (t) absenden(t); };
   if (!vorbelegt) setTimeout(() => $("#ein-text")?.focus(), 250);
 }
-async function absenden(text) {
-  oeffnen(`<div class="griff"></div><div class="ladend"><span class="kreisel"></span><span>Lese den Beitrag …<br><small class="hinweis">dauert ein paar Sekunden</small></span></div>`);
+// Bild in der App verkleinern (lange Seite 1600 px, JPEG): reicht zum Lesen und spart Datenvolumen.
+async function bildVerkleinern(datei, max = 1600) {
+  const url = URL.createObjectURL(datei);
+  try {
+    const img = await new Promise((ok, nein) => { const i = new Image(); i.onload = () => ok(i); i.onerror = nein; i.src = url; });
+    const f = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * f); c.height = Math.round(img.naturalHeight * f);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.82);
+  } finally { URL.revokeObjectURL(url); }
+}
+async function absenden(text, bild = null) {
+  oeffnen(`<div class="griff"></div><div class="ladend" role="status"><span class="kreisel"></span><span>${bild ? "Lese den Screenshot …" : "Lese den Beitrag …"}<br><small class="hinweis">dauert ein paar Sekunden</small></span></div>`);
   try {
     let id;
     if (CLOUD) {
       if (!navigator.onLine) throw new Error("Kein Netz. Bitte später nochmal.");
-      const j = await eingangServer(text); await cloudLaden(true); id = j.id;
+      const j = await eingangServer(text, bild); await cloudLaden(true); id = j.id;
     } else id = eingangLokal(text);
     neuZustand = null; alles();
     if (!eintrag(id)) throw new Error("Gespeichert, aber noch nicht geladen. Schau gleich unter „Ich“.");
