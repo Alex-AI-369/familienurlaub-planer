@@ -139,6 +139,7 @@ h1.gross { margin: 0; font-size: 32px; font-weight: 800; line-height: 1.1; lette
 h3.abschnitt { margin: 0 0 10px; font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
 .leer { color: var(--tinte-2); margin: 0; }
 .hinweis { font-size: 13.5px; color: var(--tinte-2); margin: 0; }
+a.zeile { color: inherit; text-decoration: none; }
 .infos { display: grid; gap: 5px; font-size: 14.5px; line-height: 1.35; }
 .infos a { color: var(--plan); text-decoration: underline; text-underline-offset: 2px; }
 .fehlt { color: var(--akzent); font-weight: 700; }
@@ -297,7 +298,7 @@ dialog.blatt[open] { animation: hoch .22s ease-out; }
 <script>
 const DATEN = {"_hinweis":"Einzige Datenquelle. index.html wird daraus gebaut (tools/bauen.py), nie von Hand bearbeiten. ALLES mit platzhalter=true ist erfunden: Die Platzhalter-Ziele liegen absichtlich in Österreich, damit sie niemand für die echte Reise hält.","reise":{"titel":"Familienurlaub","platzhalter":true},"kategorien":[{"id":"essen","name":"Essen"},{"id":"nightlife","name":"Nightlife"},{"id":"tempel","name":"Tempel"},{"id":"sehenswert","name":"Sehenswürdigkeiten"},{"id":"erleben","name":"Erleben"},{"id":"wellness","name":"Massage & Wellness"},{"id":"shopping","name":"Shopping & Märkte"},{"id":"praktisch","name":"Praktisch"}],"personen":[{"id":"pa","name":"Person A","token":null,"platzhalter":true},{"id":"pb","name":"Person B","token":null,"platzhalter":true},{"id":"pc","name":"Person C","token":null,"platzhalter":true},{"id":"pd","name":"Person D","token":null,"platzhalter":true}],"regionen":[{"id":"r1","name":"Ziel 1","lat":48.2082,"lng":16.3738,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.2005,"lng":16.369,"von":"2026-10-12","bis":"2026-10-16"},"platzhalter":true},{"id":"r2","name":"Ziel 2","lat":48.3069,"lng":14.2858,"hotel":{"name":"Hotel ? (Platzhalter)","lat":48.303,"lng":14.29,"von":"2026-10-16","bis":"2026-10-20"},"platzhalter":true},{"id":"r3","name":"Ziel 3","lat":47.8095,"lng":13.055,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.805,"lng":13.042,"von":"2026-10-20","bis":"2026-10-25"},"platzhalter":true},{"id":"r4","name":"Ziel 4","lat":47.2692,"lng":11.4041,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.265,"lng":11.395,"von":"2026-10-25","bis":"2026-10-29"},"platzhalter":true},{"id":"r5","name":"Ziel 5","lat":47.0707,"lng":15.4395,"hotel":{"name":"Hotel ? (Platzhalter)","lat":47.067,"lng":15.43,"von":"2026-10-29","bis":"2026-11-02"},"platzhalter":true}],"spots":[{"id":"s-b01","region":"r1","kategorie":"essen","name":"Beispiel: Nudelstand","beschreibung":"Platzhalter. Ein Fixpunkt: von der Familie abgestimmt, mit Termin.","stufe":"fix","termin":{"datum":"2026-10-13","zeit":"19:00"},"quelle_url":null,"von":"pa","lat":48.21,"lng":16.378,"stimmen":{"pa":"ja","pb":"ja","pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b02","region":"r1","kategorie":"tempel","name":"Beispiel: Tempel am Hang","beschreibung":"Platzhalter. Eine Idee zur Abstimmung. Kategorie und Ort hat die Automatik vorgeschlagen, deshalb gestrichelt.","stufe":"idee","termin":null,"quelle_url":null,"von":"pb","lat":48.215,"lng":16.36,"stimmen":{"pb":"ja","pc":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pb"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b03","region":"r1","kategorie":"praktisch","name":"Beispiel: Rollerverleih","beschreibung":"Platzhalter. Person A fragt nur Person C: machen wir das zu zweit?","stufe":"idee","termin":null,"quelle_url":null,"von":"pa","lat":48.196,"lng":16.382,"stimmen":{"pa":"ja"},"herkunft":{"name":{"quelle":"hand","von":"pa"},"beschreibung":{"quelle":"hand","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":["pa","pc"]},{"id":"s-b04","region":"r2","kategorie":"nightlife","name":"Beispiel: Bar am Wasser","beschreibung":"Platzhalter. Nur für Person A: selbst auf Instagram gesehen, nicht abgestimmt.","stufe":"privat","termin":null,"quelle_url":null,"von":"pa","lat":48.31,"lng":14.295,"stimmen":{},"herkunft":{"name":{"quelle":"beitrag","von":"pa"},"beschreibung":{"quelle":"beitrag","von":"pa"},"kategorie":{"quelle":"hand","von":"pa"},"ort":{"quelle":"hand","von":"pa"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b05","region":"r3","kategorie":"sehenswert","name":"Beispiel: Aussichtspunkt","beschreibung":"Platzhalter.","stufe":"fix","termin":{"datum":"2026-10-22","zeit":null},"quelle_url":null,"von":"pd","lat":47.795,"lng":13.047,"stimmen":{"pa":"ja","pb":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b06","region":"r3","kategorie":"essen","name":"Beispiel: Markt am Abend","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pc","lat":47.8,"lng":13.04,"stimmen":{"pc":"ja","pd":"ja"},"herkunft":{"name":{"quelle":"beitrag","von":"pc"},"beschreibung":{"quelle":"beitrag","von":"pc"},"kategorie":{"quelle":"hand","von":"pc"},"ort":{"quelle":"hand","von":"pc"}},"platzhalter":true,"geteilt_mit":"alle"},{"id":"s-b07","region":"r4","kategorie":"sehenswert","name":"Beispiel: Wasserfall","beschreibung":"Platzhalter. Ein Beitrag, bei dem die Automatik nur rät: wartet auf Bestätigung.","stufe":"vorschlag","termin":null,"quelle_url":null,"von":"pb","lat":47.28,"lng":11.42,"stimmen":{},"herkunft":{"name":{"quelle":"auto"},"beschreibung":{"quelle":"auto"},"kategorie":{"quelle":"auto"},"ort":{"quelle":"auto"}},"platzhalter":true,"geteilt_mit":null},{"id":"s-b08","region":"r5","kategorie":"nightlife","name":"Beispiel: Rooftop-Bar","beschreibung":"Platzhalter.","stufe":"idee","termin":null,"quelle_url":null,"von":"pd","lat":47.073,"lng":15.442,"stimmen":{"pd":"ja","pa":"ja","pb":"nein"},"herkunft":{"name":{"quelle":"beitrag","von":"pd"},"beschreibung":{"quelle":"beitrag","von":"pd"},"kategorie":{"quelle":"hand","von":"pd"},"ort":{"quelle":"hand","von":"pd"}},"platzhalter":true,"geteilt_mit":"alle"}],"pinnwand":[{"id":"t-b01","titel":"Beispiel: Was man im Supermarkt kaufen muss","text":"Platzhalter. So landet ein Tipp ohne festen Ort hier, zum Beispiel die Snack-Liste aus einem TikTok.","von":"pc","region":null,"quelle_url":null,"herkunft":{"titel":{"quelle":"beitrag","von":"pc"},"text":{"quelle":"beitrag","von":"pc"}},"platzhalter":true}],"checkliste":{"punkte":[{"id":"c-pass","text":"Reisepass gültig","hinweis":"Nötige Restlaufzeit je Land prüfen [ungeprüft]"},{"id":"c-einreise","text":"Einreise / Visum geklärt","hinweis":"Regeln je Ziel-Land prüfen [ungeprüft]"},{"id":"c-fuehrerschein","text":"Internationaler Führerschein","hinweis":"Nur wer Roller oder Auto fahren will"},{"id":"c-versicherung","text":"Reiseversicherung","hinweis":null},{"id":"c-karte","text":"Bankkarte fürs Ausland freigeschaltet","hinweis":null}],"erledigt":{"c-pass":["pa","pb"],"c-versicherung":["pa"]}},"entdecken":[{"id":"t-b01","ziel":"r1","name":"Beispiel-Tipp: Rooftop mit Aussicht","gegend":"Platzhalter","kategorie":"nightlife","tags":["abends","schick","sonnenuntergang"],"preis":"€€€","kurz":"Platzhalter. So sieht ein recherchierter Tipp aus.","warum":"Platzhalter: viral wegen der Aussicht","quellen":["https://example.org/platzhalter"],"lat":48.2065,"lng":16.373,"maps_suche":null,"ab18":false,"geprueft":"beides"},{"id":"t-b02","ziel":"r1","name":"Beispiel-Tipp: Thai-Massage","gegend":"Platzhalter","kategorie":"wellness","tags":["drinnen","guenstig","ruhig"],"preis":"€","kurz":"Platzhalter für eine seriöse Massage.","warum":"Platzhalter: oft empfohlen","quellen":["https://example.org/platzhalter"],"lat":48.1965,"lng":16.376,"maps_suche":null,"ab18":false,"geprueft":"karte"},{"id":"t-b03","ziel":"r1","name":"Beispiel-Tipp: Kochkurs","gegend":"Platzhalter","kategorie":"erleben","tags":["drinnen","familie","viral"],"preis":"€€","kurz":"Platzhalter für eine Aktivität bei Regen.","warum":"Platzhalter: Geheimtipp","quellen":["https://example.org/platzhalter"],"lat":null,"lng":null,"maps_suche":null,"ab18":false,"geprueft":"quelle"}]};
 const CLOUD = {"url":"https://rcgzzrwxodkfujsikxow.supabase.co","publishableKey":"sb_publishable_aaozgATu50NvdnfMuSP3Nw_-xlEwmJR","kurzbefehl":""};
-const VERSION = "69642b2bc5";
+const VERSION = "a409c190ce";
 const MODUS = "familie"; // "vorschau": Personenwechsel ohne Link erlaubt; "familie": nur per persönlichem Link
 
 /* ---------- Grundlagen ---------- */
@@ -421,7 +422,7 @@ async function cloudLaden(neuZeichnen = false) {
     cloudClient.from("kommentare").select("id,eintrag_id,mitglied_id,text,erstellt").order("erstellt"),
     cloudClient.from("checkliste_punkte").select("id,reise_id,text,hinweis,reihenfolge").order("reihenfolge"),
     cloudClient.from("checkliste_erledigt").select("punkt_id,mitglied_id,erledigt_am"),
-    cloudClient.from("entdecken").select("id,ziel_id,name,gegend,kategorie,tags,preis,kurz,warum,quellen,lat,lng,maps_suche,ab18,geprueft,art,datum_von,datum_bis,zeit,wiederkehrend"),
+    cloudClient.from("entdecken").select("id,ziel_id,name,gegend,kategorie,tags,preis,kurz,warum,quellen,lat,lng,maps_suche,ab18,geprueft,art,datum_von,datum_bis,zeit,wiederkehrend,buchen_url"),
     cloudClient.from("watcher_laeufe").select("zeit,neu,fehler,ergebnis").order("zeit", { ascending: false }).limit(1),
   ]);
   const reisen = cloudPruefen(rr, "Reisen"), mitglieder = cloudPruefen(mm, "Mitglieder");
@@ -979,6 +980,23 @@ function mapsSuche(s) {
   return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(t?.maps_suche || `${s.name}, ${REG[s.region]?.name || ""}`);
 }
 const routeLink = (p) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
+// Direktlink zur Buchungs-App (Apps-Analyse): nur diese zwei Adressen, ohne angehängte Daten. Buchen passiert dort, nicht hier.
+const BUCHEN = { "www.gowabi.com": "💆 Bei GoWabi ansehen", "web.hungryhub.com": "🍽️ Bei Hungry Hub ansehen" };
+function buchKnopf(u) {
+  let h = ""; try { h = new URL(u).hostname; } catch { return ""; }
+  return BUCHEN[h] ? `<a class="knopf klein" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${BUCHEN[h]}</a>` : "";
+}
+const buchUrl = (s) => (welt.entdecken || []).find((t) => t.id === s.aus)?.buchen_url || null;
+// Nützliche Apps: ehrlich, was sie wo können. Buchen braucht dort meist ein eigenes Konto; unsere Karte geht ohne.
+const APPS = [
+  ["💆", "GoWabi", "Massage und Spa online buchen, je Person einzeln.", "https://www.gowabi.com/en"],
+  ["🍽️", "Hungry Hub", "Buffets und Menüs zum Festpreis, fast nur in Bangkok.", "https://web.hungryhub.com/en"],
+  ["🎄", "Hungry Hub · Feiertage", "Weihnachten und Neujahr in Bangkok, früh reservieren.", "https://web.hungryhub.com/en/christmas-new-year-deals?city_id=1"],
+  ["⏰", "Eatigo", "Rabatt je nach Uhrzeit, nur in Bangkok.", "https://eatigo.com/th/bangkok/en"],
+  ["🍸", "Nightify (18+)", "Tische und Tickets fürs Nachtleben in Bangkok.", "https://apps.apple.com/app/id6763258127", true],
+];
+const appsTeil = () => `<section><h3 class="abschnitt">📱 Nützliche Apps</h3><div class="liste">${APPS.filter((a) => !a[4] || ab18An())
+  .map(([em, n, t, u]) => `<a class="zeile" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span class="bildchen" style="font-size:22px">${em}</span><span><span class="z-name">${esc(n)}</span><span class="z-sub">${esc(t)}</span></span><span class="rechts">↗</span></a>`).join("")}</div></section>`;
 function infoTeil(s) {
   const web = /^https?:\/\//.test(s.web || "") ? s.web : null;
   const z = [
@@ -1021,6 +1039,7 @@ function detail(id, modus = null) {
         <button class="knopf voll" data-x="plan">📅 ${s.stufe === "fix" ? "Tag ändern" : "In den Plan"}</button></div>`}
       <div class="reihe"><a class="knopf klein" href="${esc(mapsSuche(s))}" target="_blank" rel="noopener noreferrer">🗺️ Google Maps</a>
         ${s.lat != null ? `<a class="knopf klein" href="${routeLink(s)}" target="_blank" rel="noopener noreferrer">🧭 Route</a>` : ""}
+        ${buchKnopf(buchUrl(s))}${buchUrl(s) ? `<button class="knopf klein" data-x="buchung">🎟️ Buchungsnummer notieren</button>` : ""}
         ${s.quelle_url ? `<a class="knopf klein" href="${esc(s.quelle_url)}" target="_blank" rel="noopener noreferrer">▶︎ Original</a>` : ""}
         <button class="knopf klein" data-x="aendern">✏️ Ändern</button></div>
       ${mein || istPlaner() ? `<div class="reihe">${mein && s.stufe !== "privat" ? `<button class="knopf klein leise" data-x="privat">🔒 Nur für mich</button>` : ""}<button class="knopf klein rot" data-x="loeschen">Löschen</button></div>` : ""}
@@ -1043,6 +1062,8 @@ function aktion(id, x, knopf) {
   if (x === "teilen") { s.stufe = "idee"; s.geteilt_mit = null; (s.stimmen ||= {})[ich.id] = "ja"; return fertig("Jetzt sehen es alle"); }
   if (x === "privat") { s.stufe = "privat"; s.geteilt_mit = null; s.termin = null; s.stimmen = {}; return fertig("Jetzt nur noch bei dir"); }
   if (x === "aendern") return bearbeiten(id);
+  // Buchungsnummer kommt in die Notiz: alle sehen sie an der Kasse (bei GoWabi je Person eine eigene Nummer).
+  if (x === "buchung") { bearbeiten(id); const n = $("#b-notiz"); if (n) { n.placeholder = "z. B. Buchung 12345, 2 Personen, 18:00"; n.focus(); } return; }
   if (x === "loeschen") {
     if (!knopf.dataset.sicher) { knopf.dataset.sicher = "1"; knopf.textContent = "Wirklich löschen?"; return; }
     welt.eintraege = welt.eintraege.filter((e) => e.id !== id); if (aktiv === id) aktiv = null;
@@ -1364,6 +1385,7 @@ function tippListe() {
   const gruppen = DATEN.kategorien.map((k) => [k, l.filter((t) => t.kategorie === k.id)]).filter(([, x]) => x.length);
   const d = oeffnen(kopf(`✨ ${l.length} Tipps${auswahl && REG[auswahl] ? " · " + esc(REG[auswahl].name) : ""}`) + `<div class="s-teil">
     ${gruppen.map(([k, x]) => `<section><h3 class="abschnitt">${emoji(k.id)} ${esc(k.name)} <span class="pill">${x.length}</span></h3><div class="liste">${x.map(tippZeile).join("")}</div></section>`).join("")}
+    ${appsTeil()}
     <p class="hinweis">Recherchiert aus Reiseführern, Blogs und Listen zu TikTok- und Instagram-Hypes. Jeder Tipp ist ein Vorschlag mit Quelle; Öffnungszeiten vorher in Google Maps prüfen.</p></div>`);
   tippZeilenBinden(d);
 }
@@ -1383,7 +1405,7 @@ function tippBlatt(id) {
       ${(t.tags || []).length ? `<div class="merkmale">${t.tags.filter((m) => m !== "ab18").map((m) => `<span>${esc(merkmalName(m))}</span>`).join("")}${t.ab18 ? "<span>18+</span>" : ""}</div>` : ""}
       ${schon ? `<div class="box" style="background:var(--flaeche-2)"><b>Schon auf eurer Karte</b><button class="knopf klein" id="t-offen">Ansehen</button></div>`
         : `<div class="reihe voll">${t.ab18 ? `<button class="knopf akzent" data-merk="privat">🔒 Für mich merken</button>` : `<button class="knopf akzent" data-merk="idee">❤️ Merken für alle</button><button class="knopf" data-merk="privat">🔒 Nur für mich</button>`}</div>`}
-      <div class="reihe"><a class="knopf klein" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">🗺️ Google Maps</a>${t.lat != null ? `<a class="knopf klein" href="${routeLink(t)}" target="_blank" rel="noopener noreferrer">🧭 Route</a>` : ""}</div>
+      <div class="reihe"><a class="knopf klein" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">🗺️ Google Maps</a>${t.lat != null ? `<a class="knopf klein" href="${routeLink(t)}" target="_blank" rel="noopener noreferrer">🧭 Route</a>` : ""}${buchKnopf(t.buchen_url)}</div>
       <p class="quelle">Quelle: ${t.quellen.map((q) => `<a href="${esc(q)}" target="_blank" rel="noopener noreferrer">${esc(host(q))}</a>`).join(", ")} · ${t.geprueft === "beides" ? "Quelle geprüft, Punkt aus OpenStreetMap" : t.geprueft === "karte" ? "Punkt aus OpenStreetMap" : "Quelle geprüft, Punkt noch offen"}. Recherche-Vorschlag, vor Ort Öffnungszeiten prüfen.</p>
     </div>`);
   $$("[data-merk]", d).forEach((b) => (b.onclick = () => tippMerken(t, b.dataset.merk)));
@@ -1461,6 +1483,7 @@ async function naheSuchen([key, em, name, abfragen, kat]) {
     karteZeichnen();
     if (!naheTreffer.length) { schliessen(); toast(`Kein ${name} in 1,5 km gefunden`); return; }
     const d = oeffnen(kopf(`${em} ${naheTreffer.length}× ${esc(name)}`) + `<div class="s-teil"><div class="liste">${naheTreffer.map((n, i) => `<button class="zeile" data-n="${i}"><span class="bildchen" style="font-size:22px">${n.emoji}</span><span><span class="z-name">${esc(n.name)}</span><span class="z-sub">${kmText(n.d)}${n.zeiten ? " · " + esc(n.zeiten) : ""}</span></span><span class="rechts">›</span></button>`).join("")}</div>
+      ${key === "massage" ? `<div class="reihe"><a class="knopf klein" href="https://www.gowabi.com/en/places/spa-and-massage-salons" target="_blank" rel="noopener noreferrer">💆 Preise und Buchung bei GoWabi</a></div>` : ""}
       <p class="hinweis">Daten: OpenStreetMap-Mitwirkende. Nicht alles ist eingetragen, und Öffnungszeiten können veraltet sein.</p></div>`);
     $$("[data-n]", d).forEach((b) => (b.onclick = () => naheOrtBlatt(naheTreffer[+b.dataset.n])));
   } catch (err) { console.error(err); schliessen(); toast("Die Suche geht gerade nicht, wahrscheinlich kein Netz"); }
